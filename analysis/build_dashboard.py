@@ -4,7 +4,7 @@ Builds the JSON files the dashboard (docs/index.html) reads.
 
   docs/data/today.json     every run: today's 15-min congestion index per checkpoint,
                            the usual pattern for today's weekday, and a "now" verdict
-  docs/data/baseline.json  rebuilt at most once a day: usual index per weekday x 15-min slot
+  docs/data/baseline.json  rebuilt at most once an hour: usual index per weekday x 15-min slot
                            (plus per-camera scale), from live + backfilled history
 
 Congestion index = mean over the queue cameras of (vehicles / that camera's 95th percentile),
@@ -78,7 +78,8 @@ def main() -> None:
     today = pd.Timestamp.now(tz=SGT).normalize()
     try:
         base = json.loads(base_path.read_text())
-        stale = base.get("built_sgt", "")[:10] != today.strftime("%Y-%m-%d")
+        built = pd.Timestamp(base.get("built_sgt"))
+        stale = (pd.Timestamp.now(tz=SGT) - built) > pd.Timedelta(hours=1)
     except (OSError, ValueError):
         base, stale = None, True
     if stale:
@@ -100,7 +101,7 @@ def main() -> None:
             "today": [None if np.isnan(v) else round(float(v), 3) for v in vals],
             "usual": usual,
             "now_index": None if np.isnan(now) else round(float(now), 3),
-            "level": level(now),
+            "level": level(now) if base.get("days_of_history", 0) >= 7 else "Calibrating",
             "vs_usual": vs_usual(now, float("nan") if u is None else u),
         }
     (OUT / "today.json").write_text(json.dumps(result, separators=(",", ":")))

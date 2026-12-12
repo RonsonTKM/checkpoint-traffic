@@ -45,7 +45,7 @@
 <script>
 const CPS = { woodlands: "Woodlands", tuas: "Tuas (Second Link)" };
 const QUEUE = { woodlands: ["2701","2702","2704","2706"], tuas: ["4703","4713","4712","4707"] };
-const COLORS = { "Light":"var(--light)", "Moderate":"var(--moderate)", "Heavy":"var(--heavy)", "Very heavy":"var(--vheavy)" };
+const COLORS = { "Calibrating":"var(--muted)", "Light":"var(--light)", "Moderate":"var(--moderate)", "Heavy":"var(--heavy)", "Very heavy":"var(--vheavy)" };
 const charts = {};
 const labels = Array.from({length:96}, (_, i) => `${String(Math.floor(i/4)).padStart(2,"0")}:${String((i%4)*15).padStart(2,"0")}`);
 const fmt = iso => iso ? new Date(iso).toLocaleString("en-SG", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false, timeZone:"Asia/Singapore"}) : "–";
