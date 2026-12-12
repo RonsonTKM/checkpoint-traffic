@@ -43,11 +43,15 @@ jobs:
           pip install -r requirements.txt
 
       - name: Collect, committing every ~55 min
+        shell: bash
         run: |
+          set -o pipefail
           git config user.name  "checkpoint-logger"
           git config user.email "actions@users.noreply.github.com"
           for chunk in 1 2 3 4 5 6; do
-            python logger/collect.py --duration-min 55 --interval 120 || echo "chunk $chunk exited with error"
+            mkdir -p data/logs
+            python -u logger/collect.py --duration-min 55 --interval 120 2>&1 | tee -a "data/logs/$(date +%Y-%m-%d).log" \
+              || echo "chunk $chunk exited with error" | tee -a "data/logs/$(date +%Y-%m-%d).log"
             git add data/
             if ! git diff --cached --quiet; then
               git commit -m "data: $(date '+%d/%m/%Y %H:%M') SGT" -q

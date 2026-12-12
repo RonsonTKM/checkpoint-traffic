@@ -71,32 +71,37 @@ session.headers["User-Agent"] = "checkpoint-traffic-logger/1.0"
 def fetch_camera_list() -> dict[str, dict]:
     """Return {camera_id: {"url", "time", "md5"}} for our cameras.
 
-    Uses LTA DataMall if LTA_ACCOUNT_KEY is set, else data.gov.sg.
+    data.gov.sg first (gives image timestamp + md5, no key needed);
+    falls back to LTA DataMall if that fails and LTA_ACCOUNT_KEY is set.
     """
-    key = os.environ.get("LTA_ACCOUNT_KEY", "").strip()
     out: dict[str, dict] = {}
+    try:
+        headers = {}
+        if os.environ.get("DATAGOV_API_KEY"):
+            headers["x-api-key"] = os.environ["DATAGOV_API_KEY"].strip()
+        r = session.get(DATAGOV_URL, headers=headers, timeout=30)
+        r.raise_for_status()
+        items = r.json().get("items", [])
+        for cam in (items[0].get("cameras", []) if items else []):
+            cid = str(cam.get("camera_id"))
+            if cid in CAMERAS:
+                meta = cam.get("image_metadata") or {}
+                out[cid] = {"url": cam["image"], "time": cam.get("timestamp"), "md5": meta.get("md5")}
+        if out:
+            return out
+        print("data.gov.sg returned no checkpoint cameras", file=sys.stderr)
+    except (requests.RequestException, ValueError, KeyError) as e:
+        print(f"data.gov.sg failed: {e!r}", file=sys.stderr)
+
+    key = os.environ.get("LTA_ACCOUNT_KEY", "").strip()
     if key:
         r = session.get(LTA_IMAGES_URL, headers={"AccountKey": key, "accept": "application/json"}, timeout=30)
         r.raise_for_status()
         for cam in r.json().get("value", []):
             cid = str(cam.get("CameraID"))
             if cid in CAMERAS:
-                # DataMall has no image timestamp; the link changes when the image does.
+                # DataMall has no image timestamp; md5 of the bytes is used to skip repeats.
                 out[cid] = {"url": cam["ImageLink"], "time": None, "md5": None}
-        if out:
-            return out
-
-    headers = {}
-    if os.environ.get("DATAGOV_API_KEY"):
-        headers["x-api-key"] = os.environ["DATAGOV_API_KEY"].strip()
-    r = session.get(DATAGOV_URL, headers=headers, timeout=30)
-    r.raise_for_status()
-    items = r.json().get("items", [])
-    for cam in (items[0].get("cameras", []) if items else []):
-        cid = str(cam.get("camera_id"))
-        if cid in CAMERAS:
-            meta = cam.get("image_metadata") or {}
-            out[cid] = {"url": cam["image"], "time": cam.get("timestamp"), "md5": meta.get("md5")}
     return out
 
 
@@ -212,8 +217,8 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
     if log_travel:
         try:
             tt = fetch_travel_times()
-        except requests.RequestException as e:
-            print(f"[{stamp}] travel times failed: {e}", file=sys.stderr)
+        except Exception as e:
+            print(f"[{stamp}] travel times failed: {e!r}", file=sys.stderr)
             tt = []
         append_rows(DATA / "travel_times" / f"{now:%Y-%m}.csv", TRAVEL_FIELDS, [{
             "logged_at_sgt": stamp, "expressway": v.get("Name"), "direction": v.get("Direction"),
