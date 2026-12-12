@@ -2,12 +2,12 @@
 """
 Builds the JSON files the dashboard (docs/index.html) reads.
 
-  docs/data/today.json     every run: today's 15-min congestion index per checkpoint,
+  docs/data/today.json     every run: today's 15-min congestion index per checkpoint and direction,
                            the usual pattern for today's weekday, and a "now" verdict
   docs/data/baseline.json  rebuilt at most once an hour: usual index per weekday x 15-min slot
                            (plus per-camera scale), from live + backfilled history
 
-Congestion index = mean over the queue cameras of (vehicles / that camera's 95th percentile),
+Congestion index = mean over the stream's cameras of (vehicles going that way / that camera's 95th pct),
 so 1.0 means "as busy as the busiest 5% of the time".
 """
 from __future__ import annotations
@@ -20,21 +20,11 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_predictability import QUEUE_CAMS, SLOT, load_counts  # noqa: E402
+from check_predictability import LABELS, SLOT, STREAMS, congestion_index, load_counts, stream_scale  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data"
 SGT = "Asia/Singapore"
-
-
-def index_series(df: pd.DataFrame, cp: str, scale: dict[str, float]) -> pd.Series:
-    sub = df[(df["checkpoint"] == cp) & df["camera_id"].isin(QUEUE_CAMS[cp])]
-    if sub.empty:
-        return pd.Series(dtype=float)
-    wide = sub.pivot_table(index="t", columns="camera_id", values="total", aggfunc="mean")
-    for c in wide.columns:
-        wide[c] = wide[c] / scale.get(c, np.nan)
-    return wide.mean(axis=1).resample(SLOT).mean()
 
 
 def level(x: float) -> str:
@@ -53,17 +43,19 @@ def vs_usual(now: float, usual: float) -> str:
 
 
 def build_baseline(df: pd.DataFrame) -> dict:
-    scale = {c: float(v) for c, v in df.groupby("camera_id")["total"].quantile(0.95).items() if v > 0}
     out = {"built_sgt": pd.Timestamp.now(tz=SGT).isoformat(timespec="minutes"),
-           "days_of_history": int(df["t"].dt.date.nunique()), "scale": scale, "checkpoints": {}}
-    for cp in QUEUE_CAMS:
-        s = index_series(df, cp, scale).dropna()
+           "days_of_history": 0, "scale": {}, "streams": {}}
+    for key in STREAMS:
+        scale = stream_scale(df, key)
+        out["scale"][key] = scale
+        s = congestion_index(df, key, scale).dropna()
         if s.empty:
             continue
+        out["days_of_history"] = max(out["days_of_history"], int(pd.Series(s.index.date).nunique()))
         g = pd.DataFrame({"v": s, "dow": s.index.day_of_week, "slot": s.index.hour * 4 + s.index.minute // 15})
-        agg = g.groupby(["dow", "slot"])["v"].agg(["mean", lambda x: x.quantile(0.25), lambda x: x.quantile(0.75), "count"])
-        agg.columns = ["mean", "p25", "p75", "n"]
-        out["checkpoints"][cp] = {
+        agg = g.groupby(["dow", "slot"])["v"].agg(["mean", lambda x: x.quantile(0.25), lambda x: x.quantile(0.75)])
+        agg.columns = ["mean", "p25", "p75"]
+        out["streams"][key] = {
             str(d): {k: [None if np.isnan(v) else round(float(v), 3) for v in agg.loc[d][k].reindex(range(96)).to_numpy()]
                      for k in ("mean", "p25", "p75")}
             for d in sorted(agg.index.get_level_values(0).unique())
@@ -79,34 +71,36 @@ def main() -> None:
     try:
         base = json.loads(base_path.read_text())
         built = pd.Timestamp(base.get("built_sgt"))
-        stale = (pd.Timestamp.now(tz=SGT) - built) > pd.Timedelta(hours=1)
-    except (OSError, ValueError):
+        stale = (pd.Timestamp.now(tz=SGT) - built) > pd.Timedelta(hours=1) or "streams" not in base
+    except (OSError, ValueError, TypeError):
         base, stale = None, True
     if stale:
         base = build_baseline(df)
         base_path.write_text(json.dumps(base, separators=(",", ":")))
 
     dow = str(today.day_of_week)
-    now_slot = (pd.Timestamp.now(tz=SGT).hour * 4 + pd.Timestamp.now(tz=SGT).minute // 15)
-    result = {"updated_sgt": pd.Timestamp.now(tz=SGT).isoformat(timespec="minutes"),
-              "days_of_history": base.get("days_of_history", 0), "checkpoints": {}}
-    for cp in QUEUE_CAMS:
-        s = index_series(df[df["t"] >= today], cp, base["scale"])
-        vals = s.reindex(pd.date_range(today, periods=96, freq=SLOT)).to_numpy()
-        usual = base["checkpoints"].get(cp, {}).get(dow, {})
+    now_ts = pd.Timestamp.now(tz=SGT)
+    now_slot = now_ts.hour * 4 + now_ts.minute // 15
+    days = base.get("days_of_history", 0)
+    result = {"updated_sgt": now_ts.isoformat(timespec="minutes"), "days_of_history": days, "streams": {}}
+    for key, (cp, col, cams) in STREAMS.items():
+        s = congestion_index(df[df["t"] >= today], key, base["scale"].get(key, {}))
+        vals = s.reindex(pd.date_range(today, periods=96, freq=SLOT)).to_numpy() if len(s) else np.full(96, np.nan)
+        usual = base["streams"].get(key, {}).get(dow, {})
         recent = [v for v in vals[: now_slot + 1][-2:] if not np.isnan(v)]
         now = recent[-1] if recent else float("nan")
         u = (usual.get("mean") or [None] * 96)[now_slot]
-        result["checkpoints"][cp] = {
+        result["streams"][key] = {
+            "label": LABELS[key], "checkpoint": cp, "direction": col, "cameras": cams,
             "today": [None if np.isnan(v) else round(float(v), 3) for v in vals],
             "usual": usual,
             "now_index": None if np.isnan(now) else round(float(now), 3),
-            "level": level(now) if base.get("days_of_history", 0) >= 7 else "Calibrating",
+            "level": level(now) if days >= 7 else ("Calibrating" if not np.isnan(now) else "No data"),
             "vs_usual": vs_usual(now, float("nan") if u is None else u),
         }
     (OUT / "today.json").write_text(json.dumps(result, separators=(",", ":")))
     print(f"dashboard: {result['updated_sgt']} " +
-          ", ".join(f"{k}={v['level']}/{v['vs_usual']}" for k, v in result["checkpoints"].items()))
+          ", ".join(f"{k}={v['level']}/{v['vs_usual']}" for k, v in result["streams"].items()))
 
 
 if __name__ == "__main__":

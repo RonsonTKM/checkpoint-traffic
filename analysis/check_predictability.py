@@ -2,7 +2,7 @@
 """
 Go / no-go test: can a forecast beat "just look at the live camera"?
 
-Reads data/counts/*.csv, builds a 15-minute congestion index per checkpoint,
+Reads data/counts/*.csv, builds a 15-minute congestion index per checkpoint and direction,
 then compares three ways of predicting the index 30, 60 and 120 minutes ahead:
 
   persistence  = what you see on the camera now (what today's apps give you)
@@ -30,27 +30,51 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 SLOT = "15min"
 HORIZONS_MIN = [30, 60, 120]
-# Cameras that show the queue itself (used for the index).
-QUEUE_CAMS = {"woodlands": ["2701", "2702", "2704"], "tuas": ["4703", "4713", "4712"]}
+# Traffic streams: (checkpoint, direction column, cameras that show that queue).
+# Direction columns come from logger/zones.py; rows logged before the split have none.
+STREAMS = {
+    "woodlands_sg_to_jb": ("woodlands", "sg_to_jb", ["2701", "2702", "2704"]),
+    "woodlands_jb_to_sg": ("woodlands", "jb_to_sg", ["2701", "2702"]),
+    "tuas_sg_to_jb": ("tuas", "sg_to_jb", ["4713", "4712"]),
+    "tuas_jb_to_sg": ("tuas", "jb_to_sg", ["4713"]),
+}
+LABELS = {
+    "woodlands_sg_to_jb": "Woodlands, SG to JB", "woodlands_jb_to_sg": "Woodlands, JB to SG",
+    "tuas_sg_to_jb": "Tuas, SG to JB", "tuas_jb_to_sg": "Tuas, JB to SG",
+}
 
 
 def load_counts() -> pd.DataFrame:
-    files = sorted(glob.glob(str(ROOT / "data" / "counts" / "*.csv")) + glob.glob(str(ROOT / "data" / "backfill" / "counts" / "*.csv")))
+    files = sorted(glob.glob(str(ROOT / "data" / "counts" / "*.csv"))
+                   + glob.glob(str(ROOT / "data" / "backfill" / "counts" / "*.csv")))
     if not files:
         raise SystemExit("No data yet in data/counts/. Let the logger run first.")
     df = pd.concat((pd.read_csv(f, dtype={"camera_id": str}) for f in files), ignore_index=True)
+    for col in ("sg_to_jb", "jb_to_sg", "unassigned"):
+        if col not in df:
+            df[col] = np.nan
     df["t"] = pd.to_datetime(df["image_time_sgt"].fillna(df["logged_at_sgt"]), utc=True, format="ISO8601")
     df["t"] = df["t"].dt.tz_convert("Asia/Singapore")
     return df.dropna(subset=["total"])
 
 
-def congestion_index(df: pd.DataFrame, checkpoint: str) -> pd.Series:
-    """Mean vehicles per queue camera per 15-min slot, each camera scaled 0-1 by its 95th pct."""
-    sub = df[(df["checkpoint"] == checkpoint) & (df["camera_id"].isin(QUEUE_CAMS[checkpoint]))]
+def stream_scale(df: pd.DataFrame, key: str) -> dict[str, float]:
+    """95th percentile of the directional count per camera (the 'very busy' reference)."""
+    _, col, cams = STREAMS[key]
+    sub = df[df["camera_id"].isin(cams)].dropna(subset=[col])
+    return {c: float(v) for c, v in sub.groupby("camera_id")[col].quantile(0.95).items() if v > 0}
+
+
+def congestion_index(df: pd.DataFrame, key: str, scale: dict[str, float] | None = None) -> pd.Series:
+    """Mean over the stream's cameras of (directional vehicles / camera's 95th pct), per 15-min slot."""
+    _, col, cams = STREAMS[key]
+    sub = df[df["camera_id"].isin(cams)].dropna(subset=[col])
     if sub.empty:
         return pd.Series(dtype=float)
-    wide = sub.pivot_table(index="t", columns="camera_id", values="total", aggfunc="mean")
-    wide = wide / wide.quantile(0.95).replace(0, np.nan)
+    scale = scale if scale is not None else stream_scale(df, key)
+    wide = sub.pivot_table(index="t", columns="camera_id", values=col, aggfunc="mean")
+    for c in wide.columns:
+        wide[c] = wide[c] / scale.get(c, np.nan)
     s = wide.mean(axis=1).resample(SLOT).mean()
     return s.interpolate(limit=2)  # fill gaps up to 30 min only
 
@@ -115,13 +139,13 @@ def main() -> None:
 
     df = load_counts()
     print(f"Data: {df['t'].min():%d/%m/%Y %H:%M} to {df['t'].max():%d/%m/%Y %H:%M} SGT, {len(df):,} rows\n")
-    for cp in ("woodlands", "tuas"):
-        s = congestion_index(df, cp)
+    for key in STREAMS:
+        s = congestion_index(df, key)
         if s.dropna().empty:
-            print(f"{cp}: no data\n")
+            print(f"{LABELS[key]}: no direction data yet\n")
             continue
         res = pd.DataFrame(evaluate(s, holidays)).set_index("horizon_min")
-        print(f"=== {cp.title()} (lower MAE is better) ===")
+        print(f"=== {LABELS[key]} (lower MAE is better) ===")
         print(res.round(3).to_string(), "\n")
         g60 = res.loc[60, "model_gain_vs_camera_%"]
         p60 = res.loc[60, "model_gain_vs_profile_%"]

@@ -38,13 +38,18 @@
 <main id="main"></main>
 <footer>
   Congestion index: 1.0 = as busy as the busiest 5% of the time. "Usual" = average for this weekday and time.
+  Directions are split by lane zones on each camera; the Second Link camera (4703) shows both directions mixed.
   Shows the Singapore side only. Auto-refreshes every 2 minutes.<br>
   Contains information from Traffic Images accessed from data.gov.sg (LTA), made available under the terms of the
   <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence version 1.0</a>. Not an official LTA or ICA service.
 </footer>
 <script>
-const CPS = { woodlands: "Woodlands", tuas: "Tuas (Second Link)" };
-const QUEUE = { woodlands: ["2701","2702","2704","2706"], tuas: ["4703","4713","4712","4707"] };
+const STREAMS = {
+  woodlands_sg_to_jb: { title: "Woodlands · SG → JB", cams: ["2701","2702","2704"] },
+  woodlands_jb_to_sg: { title: "Woodlands · JB → SG", cams: ["2701","2702"] },
+  tuas_sg_to_jb:      { title: "Tuas · SG → JB",      cams: ["4703","4713","4712"] },
+  tuas_jb_to_sg:      { title: "Tuas · JB → SG",      cams: ["4703","4713"] },
+};
 const COLORS = { "Calibrating":"var(--muted)", "Light":"var(--light)", "Moderate":"var(--moderate)", "Heavy":"var(--heavy)", "Very heavy":"var(--vheavy)" };
 const charts = {};
 const labels = Array.from({length:96}, (_, i) => `${String(Math.floor(i/4)).padStart(2,"0")}:${String((i%4)*15).padStart(2,"0")}`);
@@ -72,13 +77,14 @@ async function render() {
     ? `Updated ${fmt(today.updated_sgt)} SGT · ${today.days_of_history} days of history`
     : "No analysis yet: the logger hasn't produced data. Camera images below are still live.";
   const main = document.getElementById("main");
-  for (const cp of Object.keys(CPS)) {
-    const d = today?.checkpoints?.[cp] || {};
+  for (const cp of Object.keys(STREAMS)) {
+    const d = today?.streams?.[cp] || {};
+    const dir = cp.endsWith("sg_to_jb") ? "sg_to_jb" : "jb_to_sg";
     let card = document.getElementById("card-" + cp);
     if (!card) {
       card = document.createElement("section");
       card.className = "card"; card.id = "card-" + cp;
-      card.innerHTML = `<div class="top"><h2>${CPS[cp]}</h2><span class="badge"></span></div>
+      card.innerHTML = `<div class="top"><h2>${STREAMS[cp].title}</h2><span class="badge"></span></div>
         <div class="vs"></div><div class="chart"><canvas></canvas></div><div class="cams"></div>`;
       main.appendChild(card);
     }
@@ -89,10 +95,11 @@ async function render() {
     card.querySelector(".vs").textContent = d.vs_usual || "";
 
     const cams = card.querySelector(".cams");
-    cams.innerHTML = QUEUE[cp].filter(id => latest[id]).map(id => {
+    cams.innerHTML = STREAMS[cp].cams.filter(id => latest[id]).map(id => {
       const c = latest[id];
+      const n = c.directions ? `${c.directions[dir]} going this way` : `${c.total} vehicles, both directions`;
       return `<div class="cam"><a href="${c.image_url}" target="_blank" rel="noopener"><img loading="lazy" src="${c.image_url}" alt="${c.name}"></a>
-        <div>${c.name} · ${c.total} vehicles · ${fmt(c.image_time_sgt)}</div></div>`;
+        <div>${c.name} · ${n} · ${fmt(c.image_time_sgt)}</div></div>`;
     }).join("");
 
     const ds = [

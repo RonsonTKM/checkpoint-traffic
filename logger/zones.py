@@ -9,6 +9,9 @@ Rule types:
   ("line", (x1, y1), (x2, y2), neg_dir, pos_dir)
       Splits the image along a line by the sign of (x2-x1)*(y-y1) - (y2-y1)*(x-x1).
       Easiest to verify on the annotated images rather than by hand.
+  ("yline", [(x, y), ...], above_dir, below_dir)
+      A bent line (points sorted by x, extended past the ends); points above it
+      on screen -> above_dir.
   ("xsplit", x, left_dir, right_dir)
   ("poly", [(x, y), ...], dir)  points inside -> dir, outside -> unassigned
   ("both",)                     cannot split this view
@@ -21,7 +24,7 @@ DIRECTIONS = (SG_JB, JB_SG, NONE)
 ZONES = {
     # Causeway, camera looks north to Johor. Outbound lanes on the water side (upper-left),
     # inbound lanes beside the railway (lower-right).
-    "2701": ("line", (0.45, 0.85), (0.85, 0.40), SG_JB, JB_SG),
+    "2701": ("yline", [(0.45, 0.85), (0.70, 0.567), (0.95, 0.385)], SG_JB, JB_SG),
     # View from the checkpoint towards BKE: left road goes to BKE (arrivals),
     # centre/right roads and ramp go to the Causeway (departures).
     "2702": ("xsplit", 0.33, JB_SG, SG_JB),
@@ -58,6 +61,13 @@ def direction(camera_id: str, x: float, y: float) -> str:
         (x1, y1), (x2, y2) = rule[1], rule[2]
         side = (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)
         return rule[3] if side < 0 else rule[4]
+    if kind == "yline":
+        pts = rule[1]
+        for i in range(len(pts) - 1):
+            (x1, y1), (x2, y2) = pts[i], pts[i + 1]
+            if x <= x2 or i == len(pts) - 2:
+                ly = y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+                return rule[2] if y < ly else rule[3]
     if kind == "poly":
         return rule[2] if _inside(x, y, rule[1]) else NONE
     return NONE

@@ -62,3 +62,9 @@ congestion level and today's pattern against the usual one for that weekday. The
 Edit `backfill/request.json` and push; the "Backfill history" workflow runs automatically.
 `{"mode": "probe"}` checks how far back archived images exist. A `range` request with weekly `chunks`
 counts vehicles at `step_min` intervals and writes `data/backfill/counts/<tag>.csv`.
+
+## Directions
+
+`logger/zones.py` assigns each detected vehicle to SG→JB or JB→SG using lane zones per camera
+(drawn from peak-time samples; check `docs/samples/annotated/`). Camera 4703 (Second Link) mixes both
+directions and is not split. Detector: YOLOX-m on overlapping full-resolution tiles (Apache-2.0).

@@ -34,6 +34,8 @@ def annotate() -> None:
         if rule[0] == "line":
             (x1, y1), (x2, y2) = rule[1], rule[2]
             d.line([(x1 * w, y1 * h), (x2 * w, y2 * h)], fill=(255, 255, 0), width=4)
+        elif rule[0] == "yline":
+            d.line([(x * w, y * h) for x, y in rule[1]], fill=(255, 255, 0), width=4)
         elif rule[0] == "xsplit":
             d.line([(rule[1] * w, 0), (rule[1] * w, h)], fill=(255, 255, 0), width=4)
         elif rule[0] == "poly":

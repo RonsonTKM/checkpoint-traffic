@@ -5,8 +5,8 @@ Checkpoint traffic logger (phase 1: data collection).
 Every --interval seconds it:
   1. Pulls the latest LTA traffic camera snapshots for the Woodlands and Tuas
      checkpoint cameras (data.gov.sg real-time API, no key needed).
-  2. Counts vehicles in each image with a small open-source detector
-     (torchvision Faster R-CNN MobileNetV3, BSD licence, OK for commercial use).
+  2. Counts vehicles in each image with YOLOX-m run on overlapping full-resolution
+     tiles (Apache-2.0 licence, OK for commercial use), split by direction (zones.py).
   3. Appends one row per camera to data/counts/YYYY-MM-DD.csv (SGT timestamps)
      and refreshes docs/data/latest.json for the dashboard.
   4. Optionally logs LTA DataMall expressway travel times (BKE/AYE) if an
@@ -58,7 +58,7 @@ LTA_TRAVEL_URL = "https://datamall2.mytransport.sg/ltaodataservice/EstTravelTime
 # Expressways that feed the two checkpoints.
 TRAVEL_EXPRESSWAYS = {"BKE", "AYE", "KJE"}
 
-COCO_VEHICLES = {3: "car", 4: "motorcycle", 6: "bus", 8: "truck"}
+COCO_VEHICLES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}  # class names used in CSV columns
 COUNT_FIELDS = [
     "logged_at_sgt", "image_time_sgt", "checkpoint", "camera_id",
     "car", "motorcycle", "bus", "truck", "total", "img_w", "img_h", "md5",
@@ -122,39 +122,22 @@ def fetch_travel_times() -> list[dict]:
 
 # --------------------------------------------------------------- detection --
 class Detector:
-    """Vehicle counter. Loaded lazily so --no-detect runs need no torch."""
+    """Vehicle detector: tiled YOLOX-m on ONNX Runtime (Apache-2.0, fine for commercial use)."""
 
-    def __init__(self, score_threshold: float = 0.4):
-        import torch
-        import torchvision
-        from torchvision.models.detection import (
-            FasterRCNN_MobileNet_V3_Large_FPN_Weights,
-            fasterrcnn_mobilenet_v3_large_fpn,
-        )
-
-        torch.set_num_threads(max(1, os.cpu_count() or 1))
-        self.torch = torch
-        self.weights = FasterRCNN_MobileNet_V3_Large_FPN_Weights.DEFAULT
-        self.model = fasterrcnn_mobilenet_v3_large_fpn(weights=self.weights, box_score_thresh=score_threshold)
-        self.model.eval()
-        self.tf = self.weights.transforms()
-        self.decode = torchvision.io.decode_image
+    def __init__(self, model: str = "yolox_m", score_threshold: float = 0.3):
+        from yolox_detector import YoloxDetector
+        self.model = YoloxDetector(model, score_threshold)
 
     def detect(self, jpeg: bytes) -> tuple[list[tuple[str, float, float, list[float]]], int, int]:
         """Return [(class, cx, cy, box_px)], width, height. cx/cy are normalised box centres."""
-        t = self.torch
-        img = self.decode(t.frombuffer(bytearray(jpeg), dtype=t.uint8))
-        if img.shape[0] == 1:
-            img = img.expand(3, -1, -1)
-        h, w = int(img.shape[1]), int(img.shape[2])
-        with t.inference_mode():
-            pred = self.model([self.tf(img[:3])])[0]
-        out = []
-        for label, box in zip(pred["labels"].tolist(), pred["boxes"].tolist()):
-            if label in COCO_VEHICLES:
-                x1, y1, x2, y2 = box
-                out.append((COCO_VEHICLES[label], (x1 + x2) / 2 / w, (y1 + y2) / 2 / h, box))
-        return out, w, h
+        import io
+        import numpy as np
+        from PIL import Image
+        img = Image.open(io.BytesIO(jpeg))
+        img.load()  # raises on truncated files
+        rgb = np.asarray(img.convert("RGB"))
+        h, w = rgb.shape[:2]
+        return self.model.detect_array(rgb), w, h
 
     def count(self, jpeg: bytes, camera_id: str = "") -> tuple[dict[str, int], int, int]:
         """Counts per vehicle class, plus per direction (sg_to_jb / jb_to_sg / unassigned)."""
@@ -286,7 +269,7 @@ def main() -> None:
     ap.add_argument("--interval", type=int, default=120, help="seconds between polls (default 120)")
     ap.add_argument("--duration-min", type=float, default=0, help="stop after N minutes (0 = forever)")
     ap.add_argument("--save-every", type=int, default=10, help="keep an image per camera every N minutes")
-    ap.add_argument("--no-detect", action="store_true", help="skip vehicle counting (no torch needed)")
+    ap.add_argument("--no-detect", action="store_true", help="skip vehicle counting")
     args = ap.parse_args()
 
     detector = None if args.no_detect else Detector()

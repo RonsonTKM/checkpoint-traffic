@@ -1,6 +1,8 @@
-# torch + torchvision are installed separately (CPU build) in the workflow:
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+
 requests>=2.31
 pandas>=2.1
 numpy>=1.26
 scikit-learn>=1.4   # only for analysis/check_predictability.py
+onnxruntime>=1.17
+pillow>=10

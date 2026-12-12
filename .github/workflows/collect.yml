@@ -30,15 +30,14 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Cache detector weights
+      - name: Cache detector model
         uses: actions/cache@v4
         with:
-          path: ~/.cache/torch
-          key: torch-weights-v1
+          path: ~/.cache/yolox
+          key: yolox-m-v1
 
-      - name: Install dependencies (CPU-only torch)
+      - name: Install dependencies
         run: |
-          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
       - name: Collect, publishing to the dashboard every ~5 min
