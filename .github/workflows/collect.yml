@@ -1,8 +1,7 @@
 name: Collect checkpoint traffic
 
-# One job every 6 hours. Each job polls the cameras every minute for ~5h45m,
-# committing the counts every ~55 minutes, so there is no gap and little data
-# is lost if a run fails. Needs a PUBLIC repo (free unlimited Actions minutes).
+# One job every 6 hours. Each job polls the cameras every minute for ~5h40m and
+# publishes counts + dashboard data every ~5 minutes. Needs a PUBLIC repo (free unlimited Actions minutes).
 on:
   schedule:
     - cron: "0 */6 * * *"   # 00:00, 06:00, 12:00, 18:00 UTC = 08:00, 14:00, 20:00, 02:00 SGT
@@ -42,20 +41,23 @@ jobs:
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
-      - name: Collect, committing every ~55 min
+      - name: Collect, publishing to the dashboard every ~5 min
         shell: bash
         run: |
           set -o pipefail
           git config user.name  "checkpoint-logger"
           git config user.email "actions@users.noreply.github.com"
-          for chunk in 1 2 3 4 5 6; do
+          end=$(( $(date +%s) + 340*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
             mkdir -p data/logs
-            python -u logger/collect.py --duration-min 55 --interval 60 2>&1 | tee -a "data/logs/$(date +%Y-%m-%d).log" \
-              || echo "chunk $chunk exited with error" | tee -a "data/logs/$(date +%Y-%m-%d).log"
-            git add data/
+            LOG="data/logs/$(date +%Y-%m-%d).log"
+            python -u logger/collect.py --duration-min 5 --interval 60 2>&1 | tee -a "$LOG" \
+              || echo "collect chunk exited with error" | tee -a "$LOG"
+            python -u analysis/build_dashboard.py 2>&1 | tee -a "$LOG" || true
+            git add data/ docs/data/
             if ! git diff --cached --quiet; then
               git commit -m "data: $(date '+%d/%m/%Y %H:%M') SGT" -q
-              for try in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+              for try in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 15 + 5)); done
             fi
           done
 

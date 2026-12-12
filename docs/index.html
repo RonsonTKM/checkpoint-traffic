@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkpoint traffic now</title>
+<script src="chart.umd.js"></script>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec;
+          --light:#12b76a; --moderate:#f79009; --heavy:#f04438; --vheavy:#912018; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1117; --card:#181b24; --ink:#e7e9ee; --muted:#98a2b3; --line:#2a2f3c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 20px 4px; max-width:1100px; margin:auto; }
+  h1 { font-size:20px; margin:0; }
+  .sub { color:var(--muted); font-size:13px; }
+  main { max-width:1100px; margin:auto; padding:8px 20px 32px; display:grid; gap:16px; grid-template-columns:1fr 1fr; }
+  @media (max-width:820px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  h2 { font-size:18px; margin:0; }
+  .badge { font-weight:600; padding:3px 10px; border-radius:999px; color:#fff; font-size:13px; white-space:nowrap; }
+  .vs { color:var(--muted); margin:4px 0 10px; }
+  .cams { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .cam img { width:100%; border-radius:8px; display:block; background:var(--line); aspect-ratio:16/9; object-fit:cover; }
+  .cam div { font-size:12px; color:var(--muted); margin-top:3px; }
+  .chart { height:190px; }
+  footer { max-width:1100px; margin:auto; padding:0 20px 24px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Checkpoint traffic now</h1>
+  <div class="sub" id="updated">Loading…</div>
+</header>
+<main id="main"></main>
+<footer>
+  Congestion index: 1.0 = as busy as the busiest 5% of the time. "Usual" = average for this weekday and time.
+  Shows the Singapore side only. Auto-refreshes every 2 minutes.<br>
+  Contains information from Traffic Images accessed from data.gov.sg (LTA), made available under the terms of the
+  <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence version 1.0</a>. Not an official LTA or ICA service.
+</footer>
+<script>
+const CPS = { woodlands: "Woodlands", tuas: "Tuas (Second Link)" };
+const QUEUE = { woodlands: ["2701","2702","2704","2706"], tuas: ["4703","4713","4712","4707"] };
+const COLORS = { "Light":"var(--light)", "Moderate":"var(--moderate)", "Heavy":"var(--heavy)", "Very heavy":"var(--vheavy)" };
+const charts = {};
+const labels = Array.from({length:96}, (_, i) => `${String(Math.floor(i/4)).padStart(2,"0")}:${String((i%4)*15).padStart(2,"0")}`);
+const fmt = iso => iso ? new Date(iso).toLocaleString("en-SG", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false, timeZone:"Asia/Singapore"}) : "–";
+
+async function getJSON(name) {
+  const r = await fetch(`data/${name}?t=${Date.now()}`);
+  if (!r.ok) throw new Error(name + " " + r.status);
+  return r.json();
+}
+
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v.slice(4,-1)).trim(); }
+
+async function render() {
+  let today = null, latest = {};
+  try { today = await getJSON("today.json"); } catch (e) {}
+  try { latest = await getJSON("latest.json"); } catch (e) {}
+  document.getElementById("updated").textContent = today
+    ? `Updated ${fmt(today.updated_sgt)} SGT · ${today.days_of_history} days of history`
+    : "No analysis yet: the logger hasn't produced data. Camera images below are still live.";
+  const main = document.getElementById("main");
+  for (const cp of Object.keys(CPS)) {
+    const d = today?.checkpoints?.[cp] || {};
+    let card = document.getElementById("card-" + cp);
+    if (!card) {
+      card = document.createElement("section");
+      card.className = "card"; card.id = "card-" + cp;
+      card.innerHTML = `<div class="top"><h2>${CPS[cp]}</h2><span class="badge"></span></div>
+        <div class="vs"></div><div class="chart"><canvas></canvas></div><div class="cams"></div>`;
+      main.appendChild(card);
+    }
+    const lvl = d.level || "No data";
+    const b = card.querySelector(".badge");
+    b.textContent = lvl + (d.now_index != null ? ` · ${d.now_index.toFixed(2)}` : "");
+    b.style.background = COLORS[lvl] || "var(--muted)";
+    card.querySelector(".vs").textContent = d.vs_usual || "";
+
+    const cams = card.querySelector(".cams");
+    cams.innerHTML = QUEUE[cp].filter(id => latest[id]).map(id => {
+      const c = latest[id];
+      return `<div class="cam"><a href="${c.image_url}" target="_blank" rel="noopener"><img loading="lazy" src="${c.image_url}" alt="${c.name}"></a>
+        <div>${c.name} · ${c.total} vehicles · ${fmt(c.image_time_sgt)}</div></div>`;
+    }).join("");
+
+    const ds = [
+      { label:"Today", data:d.today || [], borderColor:css("var(--heavy)"), borderWidth:2, pointRadius:0, spanGaps:false, tension:.25 },
+      { label:"Usual", data:d.usual?.mean || [], borderColor:css("var(--muted)"), borderDash:[5,4], borderWidth:1.5, pointRadius:0, tension:.25 },
+      { label:"Usual range", data:d.usual?.p75 || [], borderWidth:0, pointRadius:0, backgroundColor:"rgba(152,162,179,.18)", fill:"+1" },
+      { label:"_p25", data:d.usual?.p25 || [], borderWidth:0, pointRadius:0 },
+    ];
+    if (charts[cp]) { charts[cp].data.datasets.forEach((x, i) => x.data = ds[i].data); charts[cp].update("none"); }
+    else charts[cp] = new Chart(card.querySelector("canvas"), {
+      type:"line", data:{ labels, datasets:ds },
+      options:{ maintainAspectRatio:false, animation:false, interaction:{mode:"index", intersect:false},
+        scales:{ y:{ min:0, suggestedMax:1, grid:{color:css("var(--line)")}, ticks:{color:css("var(--muted)")} },
+                 x:{ ticks:{ maxTicksLimit:8, color:css("var(--muted)") }, grid:{display:false} } },
+        plugins:{ legend:{ labels:{ color:css("var(--muted)"), filter:i => !i.text.startsWith("_") } },
+                  tooltip:{ filter:i => !i.dataset.label.startsWith("_") } } }
+    });
+  }
+}
+render();
+setInterval(render, 120000);
+</script>
+</body>
+</html>

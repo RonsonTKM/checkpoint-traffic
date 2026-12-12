@@ -7,7 +7,8 @@ Every --interval seconds it:
      checkpoint cameras (data.gov.sg real-time API, no key needed).
   2. Counts vehicles in each image with a small open-source detector
      (torchvision Faster R-CNN MobileNetV3, BSD licence, OK for commercial use).
-  3. Appends one row per camera to data/counts/YYYY-MM.csv (SGT timestamps).
+  3. Appends one row per camera to data/counts/YYYY-MM-DD.csv (SGT timestamps)
+     and refreshes docs/data/latest.json for the dashboard.
   4. Optionally logs LTA DataMall expressway travel times (BKE/AYE) if an
      LTA_ACCOUNT_KEY is set.
   5. Keeps a sampled copy of each image (every --save-every minutes) so the
@@ -22,6 +23,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import json
 import os
 import sys
 import time
@@ -171,6 +173,25 @@ def to_sgt(ts: str | None) -> str:
         return ts
 
 
+def update_latest(rows: list[dict], cams: dict[str, dict]) -> None:
+    """Keep docs/data/latest.json = newest reading + image link per camera (for the dashboard)."""
+    path = ROOT / "docs" / "data" / "latest.json"
+    try:
+        latest = json.loads(path.read_text())
+    except (OSError, ValueError):
+        latest = {}
+    for r in rows:
+        cid = r["camera_id"]
+        latest[cid] = {
+            "name": CAMERAS[cid][1], "checkpoint": CAMERAS[cid][0],
+            "image_time_sgt": r["image_time_sgt"] or r["logged_at_sgt"],
+            "image_url": cams[cid]["url"], "total": r["total"],
+            "counts": {k: r[k] for k in COCO_VEHICLES.values()},
+        }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(latest, indent=1, sort_keys=True))
+
+
 # -------------------------------------------------------------------- main --
 def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[str, float],
              save_every_s: int, log_travel: bool) -> int:
@@ -212,7 +233,8 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
             p.write_bytes(jpeg)
             last_saved[cid] = time.time()
 
-    append_rows(DATA / "counts" / f"{now:%Y-%m}.csv", COUNT_FIELDS, rows)
+    append_rows(DATA / "counts" / f"{now:%Y-%m-%d}.csv", COUNT_FIELDS, rows)
+    update_latest(rows, cams)
 
     if log_travel:
         try:

@@ -50,3 +50,15 @@ which allows commercial use with attribution. Any app built on this must show:
 > Contains information from Traffic Images accessed on {date} from data.gov.sg / LTA DataMall, which is made available under the terms of the Singapore Open Data Licence version 1.0 (https://data.gov.sg/open-data-licence)
 
 and must not suggest it is an official LTA or ICA product.
+
+## Live dashboard
+
+`docs/index.html` (served by GitHub Pages from the `docs/` folder) shows live camera images, the current
+congestion level and today's pattern against the usual one for that weekday. The logger refreshes
+`docs/data/*.json` about every 5 minutes. Chart.js (MIT licence) is bundled in `docs/`.
+
+## Backfilling history
+
+Edit `backfill/request.json` and push; the "Backfill history" workflow runs automatically.
+`{"mode": "probe"}` checks how far back archived images exist. A `range` request with weekly `chunks`
+counts vehicles at `step_min` intervals and writes `data/backfill/counts/<tag>.csv`.
