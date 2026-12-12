@@ -1,6 +1,6 @@
 # Checkpoint traffic predictor: phase 1 data logger
 
-Logs vehicle counts from LTA's Woodlands and Tuas checkpoint cameras every 2 minutes,
+Logs vehicle counts from LTA's Woodlands and Tuas checkpoint cameras every minute (new images only),
 so that after 4 to 8 weeks we can test whether an AI forecast beats just looking at the
 live camera.
 

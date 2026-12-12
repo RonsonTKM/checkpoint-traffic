@@ -1,6 +1,6 @@
 name: Collect checkpoint traffic
 
-# One job every 6 hours. Each job polls the cameras every 2 minutes for ~5h45m,
+# One job every 6 hours. Each job polls the cameras every minute for ~5h45m,
 # committing the counts every ~55 minutes, so there is no gap and little data
 # is lost if a run fails. Needs a PUBLIC repo (free unlimited Actions minutes).
 on:
@@ -50,7 +50,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           for chunk in 1 2 3 4 5 6; do
             mkdir -p data/logs
-            python -u logger/collect.py --duration-min 55 --interval 120 2>&1 | tee -a "data/logs/$(date +%Y-%m-%d).log" \
+            python -u logger/collect.py --duration-min 55 --interval 60 2>&1 | tee -a "data/logs/$(date +%Y-%m-%d).log" \
               || echo "chunk $chunk exited with error" | tee -a "data/logs/$(date +%Y-%m-%d).log"
             git add data/
             if ! git diff --cached --quiet; then
