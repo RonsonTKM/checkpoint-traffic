@@ -1,0 +1,52 @@
+# Checkpoint traffic predictor: phase 1 data logger
+
+Logs vehicle counts from LTA's Woodlands and Tuas checkpoint cameras every 2 minutes,
+so that after 4 to 8 weeks we can test whether an AI forecast beats just looking at the
+live camera.
+
+## What's in here
+
+| Path | What it does |
+|---|---|
+| `logger/collect.py` | Pulls camera images, counts cars/motorcycles/buses/trucks, appends to `data/counts/YYYY-MM.csv` |
+| `.github/workflows/collect.yml` | Runs the logger 24/7 on GitHub Actions for free (public repo) |
+| `analysis/check_predictability.py` | The go / no-go test, run after 4+ weeks of data |
+
+## Cameras logged
+
+Woodlands: 2701 Causeway (towards Johor), 2702 Checkpoint (towards BKE), 2704 BKE Woodlands Flyover, 2706 BKE after KJE exit.
+Tuas: 4703 Second Link, 4713 Tuas Checkpoint, 4712 AYE after Tuas West Rd, 4707 AYE Jln Ahmad Ibrahim entrance.
+
+## Setup (about 15 minutes)
+
+1. Create a free GitHub account, then a new **public** repository (public = unlimited free Actions minutes; a private repo would run out after about 1.5 days a month).
+2. Upload every file in this folder, keeping the folder structure (including the `.github` folder).
+3. Optional but recommended: in the repo, go to Settings > Secrets and variables > Actions > New repository secret, and add
+   `LTA_ACCOUNT_KEY` (your LTA DataMall key). This also logs BKE/AYE/KJE expressway travel times.
+   `DATAGOV_API_KEY` (data.gov.sg key) is optional and only raises the rate limit.
+4. Go to the Actions tab, enable workflows, open "Collect checkpoint traffic" and click **Run workflow** once. After that it restarts by itself every 6 hours.
+5. After about an hour, check `data/counts/` has a CSV with rows in it.
+
+## Data
+
+* `data/counts/YYYY-MM.csv`: one row per camera per new image. Times are SGT.
+* `data/travel_times/YYYY-MM.csv`: only if `LTA_ACCOUNT_KEY` is set.
+* Sampled images (one per camera every 10 minutes) are kept as a downloadable artifact on each workflow run for 90 days.
+
+## Run the go / no-go test
+
+```
+pip install pandas numpy scikit-learn
+python analysis/check_predictability.py --holidays holidays.csv
+```
+
+`holidays.csv` is optional: one date per line (DD/MM/YYYY) covering SG and Johor public holidays and school holidays.
+
+## Data licence
+
+Camera images and travel times come from LTA via data.gov.sg / LTA DataMall under the Singapore Open Data Licence v1.0,
+which allows commercial use with attribution. Any app built on this must show:
+
+> Contains information from Traffic Images accessed on {date} from data.gov.sg / LTA DataMall, which is made available under the terms of the Singapore Open Data Licence version 1.0 (https://data.gov.sg/open-data-licence)
+
+and must not suggest it is an official LTA or ICA product.
