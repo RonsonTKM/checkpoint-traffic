@@ -1,0 +1,33 @@
+name: Save crossing log
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  save:
+    if: contains(github.event.issue.labels.*.name, 'crossing') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    concurrency: {group: crossing-log}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append to data/crossings.csv
+        env:
+          BODY: ${{ github.event.issue.body }}
+          NUM: ${{ github.event.issue.number }}
+        run: python logger/crossing_log.py
+      - name: Commit
+        run: |
+          git config user.name "checkpoint-logger"; git config user.email "actions@users.noreply.github.com"
+          git add data/crossings.csv && git commit -qm "crossing log #${{ github.event.issue.number }}" || exit 0
+          for t in 1 2 3 4 5; do
+            if git pull --rebase -X theirs -q; then git push -q && break; else git rebase --abort 2>/dev/null || true; fi
+            sleep 7
+          done
+      - name: Close issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue close ${{ github.event.issue.number }} --repo ${{ github.repository }} \
+            --comment "Saved to data/crossings.csv: $(cat /tmp/crossing_summary.txt)"

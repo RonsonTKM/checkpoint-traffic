@@ -1,0 +1,53 @@
+name: Log a crossing
+description: Record one of your own checkpoint crossings (used to turn camera counts into real wait times)
+title: "Crossing"
+labels: ["crossing"]
+body:
+  - type: dropdown
+    id: checkpoint
+    attributes:
+      label: Checkpoint
+      options: [Woodlands, Tuas]
+    validations: {required: true}
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Direction
+      options: [SG to JB, JB to SG]
+    validations: {required: true}
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Car, Motorcycle, Bus, Walk]
+    validations: {required: true}
+  - type: input
+    id: date
+    attributes:
+      label: Date
+      description: DD/MM/YYYY
+      placeholder: "13/12/2026"
+    validations: {required: true}
+  - type: input
+    id: joined
+    attributes:
+      label: Joined the queue
+      description: "HH:MM, 24-hour, when you hit the back of the jam"
+      placeholder: "18:05"
+    validations: {required: true}
+  - type: input
+    id: first_customs
+    attributes:
+      label: Cleared first customs
+      description: "HH:MM (leave blank if you didn't note it)"
+  - type: input
+    id: second_customs
+    attributes:
+      label: Cleared second customs
+      description: "HH:MM, when you were through both sides"
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: "Optional: lane, rain, accident, anything unusual"

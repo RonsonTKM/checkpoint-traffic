@@ -68,3 +68,20 @@ counts vehicles at `step_min` intervals and writes `data/backfill/counts/<tag>.c
 `logger/zones.py` assigns each detected vehicle to SG→JB or JB→SG using lane zones per camera
 (drawn from peak-time samples; check `docs/samples/annotated/`). On camera 4703 (Second Link) only the ramp
 (to JB) and the plaza queue (to SG) are counted; the bridge lanes are contraflowed at peaks. Detector: YOLOX-m on overlapping full-resolution tiles (Apache-2.0).
+
+## Extra feeds (logger/extras.py, every ~5 min)
+
+* `data/rain/`: rainfall at the 3 nearest stations to each checkpoint (data.gov.sg, no key).
+* With a working `LTA_ACCOUNT_KEY`: `data/speedbands/` (approach-road speeds, shows how far back slow traffic
+  reaches), `data/buses/` (cross-border bus 160/170/170X/950 arrivals at checkpoint stops, a measured crossing-time
+  signal), `data/incidents/` (accidents/breakdowns near the checkpoints).
+
+## Crossing log
+
+"Log a crossing" on the dashboard opens a short GitHub issue form. A workflow saves it to `data/crossings.csv`
+and closes the issue. These real queue times are used to turn camera counts into minutes.
+
+## Dashboard extras
+
+Each panel shows the trend over the last 30 minutes, how far back the queue reaches along the camera chain,
+and what usually happens next (from the usual curve for that weekday).

@@ -42,6 +42,64 @@ def vs_usual(now: float, usual: float) -> str:
     return f"{abs(r) * 100:.0f}% {'busier' if r > 0 else 'quieter'} than usual"
 
 
+# Cameras from the border outward: if the outer ones are jammed, the queue reaches back that far.
+CHAINS = {
+    "woodlands_sg_to_jb": [("2701", "onto the Causeway"), ("2702", "back to the checkpoint approach"),
+                           ("2704", "back onto the BKE (Woodlands Flyover)")],
+    "woodlands_jb_to_sg": [("2701", "along the Causeway into SG")],
+    "tuas_sg_to_jb": [("4703", "on the Second Link ramp"), ("4713", "back to Tuas Checkpoint"),
+                      ("4712", "back onto the AYE (after Tuas West Rd)")],
+    "tuas_jb_to_sg": [("4703", "in the Tuas arrival plaza"), ("4713", "past Tuas Checkpoint")],
+}
+JAM_RATIO = 0.6  # camera counts >= 60% of its 'very busy' level => treat that stretch as queued
+
+
+def queue_reach(df: pd.DataFrame, key: str, scale: dict[str, float], now_ts: pd.Timestamp) -> str:
+    col = STREAMS[key][1]
+    recent = df[(df["t"] >= now_ts - pd.Timedelta(minutes=10)) & df[col].notna()]
+    reach = None
+    for cid, label in CHAINS[key]:
+        v = recent.loc[recent["camera_id"] == cid, col]
+        if v.empty or cid not in scale:
+            continue
+        if v.mean() / scale[cid] >= JAM_RATIO:
+            reach = label
+    return f"Queue {reach}" if reach else "No queue visible on SG cameras"
+
+
+def trend(vals: np.ndarray, now_slot: int) -> str:
+    """Compare the latest 15-min value with 30 min earlier."""
+    seq = vals[: now_slot + 1]
+    cur = next((v for v in seq[::-1] if not np.isnan(v)), np.nan)
+    past = seq[-3] if len(seq) >= 3 else np.nan
+    if np.isnan(cur) or np.isnan(past):
+        return "Trend: not enough data yet"
+    d = cur - past
+    if abs(d) < max(0.08, 0.15 * past):
+        return "Steady over the last 30 min"
+    return ("Worsening" if d > 0 else "Easing") + f" over the last 30 min ({past:.2f} → {cur:.2f})"
+
+
+def outlook(usual_mean: list, now_slot: int, now: float) -> str:
+    """What usually happens next, from the usual curve for today's weekday."""
+    if not usual_mean or now_slot + 4 >= 96 or np.isnan(now):
+        return ""
+    nxt = usual_mean[now_slot + 4]
+    if nxt is None:
+        return ""
+    if abs(nxt - now) < max(0.08, 0.15 * now):
+        msg = "Usually similar in an hour"
+    else:
+        msg = "Usually builds over the next hour" if nxt > now else "Usually eases over the next hour"
+    if now >= 0.35:  # currently above Light: find when it usually drops to Light
+        for i in range(now_slot + 1, 96):
+            v = usual_mean[i]
+            if v is not None and v < 0.35:
+                msg += f"; usually back to light by {i // 4:02d}:{(i % 4) * 15:02d}"
+                break
+    return msg
+
+
 def build_baseline(df: pd.DataFrame) -> dict:
     out = {"built_sgt": pd.Timestamp.now(tz=SGT).isoformat(timespec="minutes"),
            "days_of_history": 0, "scale": {}, "streams": {}}
@@ -97,6 +155,9 @@ def main() -> None:
             "now_index": None if np.isnan(now) else round(float(now), 3),
             "level": level(now) if days >= 7 else ("Calibrating" if not np.isnan(now) else "No data"),
             "vs_usual": vs_usual(now, float("nan") if u is None else u),
+            "trend": trend(vals, now_slot),
+            "outlook": outlook(usual.get("mean") or [], now_slot, now) if days >= 7 else "",
+            "queue_reach": queue_reach(df, key, base["scale"].get(key, {}), now_ts),
         }
     (OUT / "today.json").write_text(json.dumps(result, separators=(",", ":")))
     print(f"dashboard: {result['updated_sgt']} " +

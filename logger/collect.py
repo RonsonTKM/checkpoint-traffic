@@ -270,9 +270,14 @@ def main() -> None:
     ap.add_argument("--duration-min", type=float, default=0, help="stop after N minutes (0 = forever)")
     ap.add_argument("--save-every", type=int, default=10, help="keep an image per camera every N minutes")
     ap.add_argument("--no-detect", action="store_true", help="skip vehicle counting")
+    ap.add_argument("--no-extras", action="store_true", help="skip rain / speed band / bus / incident logging")
     args = ap.parse_args()
 
     detector = None if args.no_detect else Detector()
+    if not args.no_extras:
+        import extras  # rain always; speed bands, buses, incidents when LTA_ACCOUNT_KEY works
+        now = dt.datetime.now(SGT)
+        extras.log_all(now.isoformat(timespec="seconds"), f"{now:%Y-%m-%d}")
     log_travel = bool(os.environ.get("LTA_ACCOUNT_KEY"))
     seen: dict[str, str] = {}
     last_saved: dict[str, float] = {}

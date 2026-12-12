@@ -16,7 +16,7 @@ already offers a history-based forecast).
 
 Usage:
   python analysis/check_predictability.py
-  python analysis/check_predictability.py --holidays holidays.csv   # one date per line, DD/MM/YYYY
+  python analysis/check_predictability.py --holidays extra.csv   # adds dates (DD/MM/YYYY), e.g. school holidays
 """
 from __future__ import annotations
 
@@ -133,8 +133,14 @@ def main() -> None:
     ap.add_argument("--holidays", help="file with one date per line, DD/MM/YYYY (SG + Johor holidays, school holidays)")
     args = ap.parse_args()
     holidays = set()
+    try:  # SG + Malaysia (Johor) public holidays from the 'holidays' package
+        import holidays as hol
+        years = range(2023, 2029)
+        holidays = set(hol.Singapore(years=years)) | set(hol.Malaysia(subdiv="01", years=years))
+    except Exception as e:
+        print(f"(holidays package unavailable: {e}; holiday features off)")
     if args.holidays:
-        holidays = {pd.to_datetime(x.strip(), dayfirst=True).date()
+        holidays |= {pd.to_datetime(x.strip(), dayfirst=True).date()
                     for x in Path(args.holidays).read_text().splitlines() if x.strip()}
 
     df = load_counts()
