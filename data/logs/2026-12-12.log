@@ -2424,3 +2424,17 @@ Traceback (most recent call last):
 ModuleNotFoundError: No module named 'onnxruntime'
 collect chunk exited with error
 dashboard: 2026-12-12T21:27+08:00 woodlands_sg_to_jb=Calibrating/About usual, woodlands_jb_to_sg=Calibrating/About usual, tuas_sg_to_jb=Calibrating/About usual, tuas_jb_to_sg=Calibrating/About usual
+Traceback (most recent call last):
+  File "/home/runner/work/checkpoint-traffic/checkpoint-traffic/logger/collect.py", line 298, in <module>
+    main()
+  File "/home/runner/work/checkpoint-traffic/checkpoint-traffic/logger/collect.py", line 275, in main
+    detector = None if args.no_detect else Detector()
+                                           ^^^^^^^^^^
+  File "/home/runner/work/checkpoint-traffic/checkpoint-traffic/logger/collect.py", line 129, in __init__
+    self.model = YoloxDetector(model, score_threshold)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/checkpoint-traffic/checkpoint-traffic/logger/yolox_detector.py", line 45, in __init__
+    import onnxruntime as ort
+ModuleNotFoundError: No module named 'onnxruntime'
+collect chunk exited with error
+dashboard: 2026-12-12T21:27+08:00 woodlands_sg_to_jb=Calibrating/About usual, woodlands_jb_to_sg=Calibrating/About usual, tuas_sg_to_jb=Calibrating/About usual, tuas_jb_to_sg=Calibrating/About usual
