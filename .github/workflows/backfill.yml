@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 15
+      max-parallel: 6   # leave runner slots free for the live logger and Pages
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
       TZ: Asia/Singapore
