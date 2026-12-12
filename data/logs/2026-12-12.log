@@ -16,3 +16,18 @@ Downloading: "https://download.pytorch.org/models/fasterrcnn_mobilenet_v3_large_
 [2026-12-12T20:49:57+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
 [2026-12-12T20:49:57+08:00] no new images
 dashboard: 2026-12-12T20:49+08:00 woodlands=Very heavy/About usual, tuas=Heavy/About usual
+[2026-12-12T20:50:02+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-12T20:50:02+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-12T20:50:02+08:00] 2701=20, 2702=34, 2704=29, 4703=14, 4712=0, 4713=2
+[2026-12-12T20:51:02+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-12T20:51:02+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-12T20:51:02+08:00] no new images
+[2026-12-12T20:52:02+08:00] warning: cameras not in feed: 2706, 4707
+poll failed (1 in a row): RuntimeError('decode_jpeg, /__w/vision/vision/pytorch/vision/torchvision/csrc/io/image/cpu/decode_jpeg.cpp:171, Image is incomplete or truncated')
+[2026-12-12T20:53:02+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-12T20:53:02+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-12T20:53:02+08:00] 2702=23, 2704=29, 4703=9, 4712=11, 4713=4
+[2026-12-12T20:54:02+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-12T20:54:02+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-12T20:54:02+08:00] no new images
+dashboard: 2026-12-12T20:54+08:00 woodlands=Very heavy/About usual, tuas=Heavy/About usual
