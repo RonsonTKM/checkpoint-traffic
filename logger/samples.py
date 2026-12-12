@@ -40,6 +40,9 @@ def annotate() -> None:
             d.line([(rule[1] * w, 0), (rule[1] * w, h)], fill=(255, 255, 0), width=4)
         elif rule[0] == "poly":
             d.polygon([(x * w, y * h) for x, y in rule[1]], outline=(255, 255, 0), width=4)
+        elif rule[0] == "polys":
+            for poly, _ in rule[1]:
+                d.polygon([(x * w, y * h) for x, y in poly], outline=(255, 255, 0), width=4)
         tally = {k: 0 for k in colours}
         for cls, cx, cy, box in dets:
             k = zones.direction(cid, cx, cy)

@@ -14,6 +14,7 @@ Rule types:
       on screen -> above_dir.
   ("xsplit", x, left_dir, right_dir)
   ("poly", [(x, y), ...], dir)  points inside -> dir, outside -> unassigned
+  ("polys", [(poly, dir), ...])  first polygon containing the point wins, else unassigned
   ("both",)                     cannot split this view
 """
 from __future__ import annotations
@@ -23,15 +24,20 @@ DIRECTIONS = (SG_JB, JB_SG, NONE)
 
 ZONES = {
     # Causeway, camera looks north to Johor. Outbound lanes on the water side (upper-left),
-    # inbound lanes beside the railway (lower-right).
+    # inbound lanes beside the railway (lower-right). Confirmed against checkpoint.sg labels.
     "2701": ("yline", [(0.45, 0.85), (0.70, 0.567), (0.95, 0.385)], SG_JB, JB_SG),
     # View from the checkpoint towards BKE: left road goes to BKE (arrivals),
     # centre/right roads and ramp go to the Causeway (departures).
     "2702": ("xsplit", 0.33, JB_SG, SG_JB),
     # BKE towards checkpoint: centre carriageway is the outbound approach queue.
     "2704": ("poly", [(0.36, 1.0), (0.38, 0.25), (0.50, 0.25), (1.0, 0.95), (1.0, 1.0)], SG_JB),
-    # Second Link bridge + Tuas plaza: both directions mixed in this view (not split yet).
-    "4703": ("both",),
+    # Second Link at Tuas. Confirmed against checkpoint.sg labels (12/12/2026): the right-hand plaza
+    # queue is arrivals into SG; the curved ramp (lower left) carries departures up onto the bridge.
+    # The bridge itself is left unassigned: lanes there get contraflowed at peaks.
+    "4703": ("polys", [
+        ([(0.12, 0.86), (0.12, 0.72), (0.38, 0.58), (0.46, 0.45), (0.62, 0.45), (0.66, 0.60), (0.55, 0.86)], SG_JB),
+        ([(0.64, 0.24), (1.0, 0.24), (1.0, 0.80), (0.78, 0.80), (0.68, 0.45)], JB_SG),
+    ]),
     # AYE after Tuas West Rd: big left carriageway to Johor, upper-right carriageway to City.
     "4712": ("line", (0.37, 0.07), (1.0, 0.60), JB_SG, SG_JB),
     # Tuas checkpoint: curved road on the right goes to Johor; left road comes out to AYE.
@@ -70,6 +76,11 @@ def direction(camera_id: str, x: float, y: float) -> str:
                 return rule[2] if y < ly else rule[3]
     if kind == "poly":
         return rule[2] if _inside(x, y, rule[1]) else NONE
+    if kind == "polys":
+        for poly, d in rule[1]:
+            if _inside(x, y, poly):
+                return d
+        return NONE
     return NONE
 
 

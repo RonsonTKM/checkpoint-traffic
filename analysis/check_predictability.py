@@ -35,8 +35,8 @@ HORIZONS_MIN = [30, 60, 120]
 STREAMS = {
     "woodlands_sg_to_jb": ("woodlands", "sg_to_jb", ["2701", "2702", "2704"]),
     "woodlands_jb_to_sg": ("woodlands", "jb_to_sg", ["2701", "2702"]),
-    "tuas_sg_to_jb": ("tuas", "sg_to_jb", ["4713", "4712"]),
-    "tuas_jb_to_sg": ("tuas", "jb_to_sg", ["4713"]),
+    "tuas_sg_to_jb": ("tuas", "sg_to_jb", ["4703", "4713", "4712"]),
+    "tuas_jb_to_sg": ("tuas", "jb_to_sg", ["4703", "4713"]),
 }
 LABELS = {
     "woodlands_sg_to_jb": "Woodlands, SG to JB", "woodlands_jb_to_sg": "Woodlands, JB to SG",

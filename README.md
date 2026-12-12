@@ -66,5 +66,5 @@ counts vehicles at `step_min` intervals and writes `data/backfill/counts/<tag>.c
 ## Directions
 
 `logger/zones.py` assigns each detected vehicle to SG→JB or JB→SG using lane zones per camera
-(drawn from peak-time samples; check `docs/samples/annotated/`). Camera 4703 (Second Link) mixes both
-directions and is not split. Detector: YOLOX-m on overlapping full-resolution tiles (Apache-2.0).
+(drawn from peak-time samples; check `docs/samples/annotated/`). On camera 4703 (Second Link) only the ramp
+(to JB) and the plaza queue (to SG) are counted; the bridge lanes are contraflowed at peaks. Detector: YOLOX-m on overlapping full-resolution tiles (Apache-2.0).
