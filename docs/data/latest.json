@@ -3,43 +3,61 @@
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 7,
+   "car": 19,
    "motorcycle": 0,
-   "truck": 1
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 2,
-   "sg_to_jb": 6,
+   "jb_to_sg": 10,
+   "sg_to_jb": 9,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T03:11:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/41aac628-7a22-42df-9250-7519fd6af084.jpg",
+  "image_time_sgt": "2026-12-13T03:16:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/19bb7f37-6de2-4091-b0d6-5dd54ebaa6aa.jpg",
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 8
+  "total": 19
  },
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 0,
-   "motorcycle": 0,
-   "truck": 1
+   "car": 11,
+   "motorcycle": 1,
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 1,
-   "sg_to_jb": 0,
+   "jb_to_sg": 9,
+   "sg_to_jb": 3,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T03:11:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/8bb652e5-e17c-4ae7-b142-4e403725fd35.jpg",
+  "image_time_sgt": "2026-12-13T03:16:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/2f8d64ed-ce77-4004-a86a-1f818a63944a.jpg",
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 1
+  "total": 12
  },
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 1,
+   "car": 3,
+   "motorcycle": 0,
+   "truck": 0
+  },
+  "directions": {
+   "jb_to_sg": 0,
+   "sg_to_jb": 2,
+   "unassigned": 1
+  },
+  "image_time_sgt": "2026-12-13T03:16:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/09251d29-7236-439a-b9c9-b1047585974c.jpg",
+  "name": "BKE Woodlands Flyover (towards checkpoint)",
+  "total": 3
+ },
+ "4703": {
+  "checkpoint": "tuas",
+  "counts": {
+   "bus": 1,
+   "car": 0,
    "motorcycle": 0,
    "truck": 0
   },
@@ -48,12 +66,12 @@
    "sg_to_jb": 0,
    "unassigned": 1
   },
-  "image_time_sgt": "2026-12-13T03:11:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b1aa22c7-3ac0-4d94-90ef-aa96f824f822.jpg",
-  "name": "BKE Woodlands Flyover (towards checkpoint)",
+  "image_time_sgt": "2026-12-13T03:16:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/f6813db8-27d5-4166-82f3-176dbc382761.jpg",
+  "name": "Second Link at Tuas",
   "total": 1
  },
- "4703": {
+ "4712": {
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
@@ -62,16 +80,16 @@
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 1,
-   "sg_to_jb": 0,
+   "jb_to_sg": 0,
+   "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T03:11:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a1d0d413-a612-4b30-bc68-7d40bc8148a0.jpg",
-  "name": "Second Link at Tuas",
+  "image_time_sgt": "2026-12-13T03:16:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/331e6cd7-aa2b-4b0a-8c53-cdba92134111.jpg",
+  "name": "AYE after Tuas West Road",
   "total": 1
  },
- "4712": {
+ "4713": {
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
@@ -84,27 +102,9 @@
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T03:11:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/0baaf5d3-343e-4fa8-b0f3-2e6d4a61d1cc.jpg",
-  "name": "AYE after Tuas West Road",
-  "total": 0
- },
- "4713": {
-  "checkpoint": "tuas",
-  "counts": {
-   "bus": 0,
-   "car": 0,
-   "motorcycle": 1,
-   "truck": 0
-  },
-  "directions": {
-   "jb_to_sg": 1,
-   "sg_to_jb": 0,
-   "unassigned": 0
-  },
-  "image_time_sgt": "2026-12-13T03:11:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/cb1438af-dc9f-4655-8f4a-a18877d83026.jpg",
+  "image_time_sgt": "2026-12-13T03:16:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a9da66e7-ebcd-4a86-afae-78c8e47f7a4e.jpg",
   "name": "Tuas Checkpoint",
-  "total": 1
+  "total": 0
  }
 }
