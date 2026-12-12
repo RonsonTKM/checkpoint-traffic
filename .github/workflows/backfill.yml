@@ -73,5 +73,8 @@ jobs:
           git add data/
           git diff --cached --quiet && exit 0
           git commit -qm "backfill: ${{ matrix.tag }}"
-          for try in 1 2 3 4 5 6; do git pull --rebase -q && git push -q && exit 0; sleep $((RANDOM % 20 + 5)); done
+          for try in 1 2 3 4 5 6; do
+            if git pull --rebase -X theirs -q; then git push -q && exit 0; else git rebase --abort 2>/dev/null || true; fi
+            sleep $((RANDOM % 20 + 5))
+          done
           exit 1

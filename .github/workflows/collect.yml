@@ -49,14 +49,18 @@ jobs:
           end=$(( $(date +%s) + 340*60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
             mkdir -p data/logs
-            LOG="data/logs/$(date +%Y-%m-%d).log"
+            LOG="data/logs/collect-$(date +%Y-%m-%d)-${GITHUB_RUN_ID}.log"   # one file per run: no merge conflicts
             python -u logger/collect.py --duration-min 5 --interval 60 2>&1 | tee -a "$LOG" \
               || echo "collect chunk exited with error" | tee -a "$LOG"
             python -u analysis/build_dashboard.py 2>&1 | tee -a "$LOG" || true
             git add data/ docs/data/
             if ! git diff --cached --quiet; then
               git commit -m "data: $(date '+%d/%m/%Y %H:%M') SGT" -q
-              for try in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 15 + 5)); done
+              for try in 1 2 3 4 5; do
+                # -X theirs: on a conflict keep this run's version of the file (it is the newer one)
+                if git pull --rebase -X theirs -q; then git push -q && break; else git rebase --abort 2>/dev/null || true; fi
+                sleep $((RANDOM % 15 + 5))
+              done
             fi
           done
 
