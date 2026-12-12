@@ -1,0 +1,78 @@
+name: Backfill history
+
+# Runs when backfill/request.json changes (or by hand).
+#   {"mode": "probe"}
+#   {"mode": "range", "step_min": 10,
+#    "chunks": [{"tag": "2026-06a", "start": "01/06/2026", "end": "10/06/2026"}, ...]}
+# Each chunk runs as its own parallel job (keep chunks to ~10 days at 10-min steps).
+on:
+  push:
+    branches: [main]
+    paths: [backfill/request.json]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.r.outputs.mode }}
+      matrix: ${{ steps.r.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: |
+          echo "mode=$(jq -r .mode backfill/request.json)" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(jq -c '{include: (.chunks // [{"tag":"probe"}])}' backfill/request.json)" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      TZ: Asia/Singapore
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/torch
+          key: torch-weights-v1
+      - name: Install
+        run: |
+          if [ "${{ needs.plan.outputs.mode }}" = "range" ]; then
+            pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          fi
+          pip install -r requirements.txt
+      - name: Backfill
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p data/logs
+          LOG="data/logs/backfill-${{ matrix.tag }}.log"
+          if [ "${{ needs.plan.outputs.mode }}" = "probe" ]; then
+            python -u logger/backfill.py probe 2>&1 | tee "$LOG" || true
+          else
+            STEP=$(jq -r '.step_min // 10' backfill/request.json)
+            python -u logger/backfill.py range --start "${{ matrix.start }}" --end "${{ matrix.end }}" \
+              --step-min "$STEP" --tag "${{ matrix.tag }}" 2>&1 | tail -n 300 | tee "$LOG" || true
+          fi
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name  "checkpoint-logger"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet && exit 0
+          git commit -qm "backfill: ${{ matrix.tag }}"
+          for try in 1 2 3 4 5 6; do git pull --rebase -q && git push -q && exit 0; sleep $((RANDOM % 20 + 5)); done
+          exit 1

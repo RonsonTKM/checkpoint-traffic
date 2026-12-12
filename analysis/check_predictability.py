@@ -35,7 +35,7 @@ QUEUE_CAMS = {"woodlands": ["2701", "2702", "2704"], "tuas": ["4703", "4713", "4
 
 
 def load_counts() -> pd.DataFrame:
-    files = sorted(glob.glob(str(ROOT / "data" / "counts" / "*.csv")))
+    files = sorted(glob.glob(str(ROOT / "data" / "counts" / "*.csv")) + glob.glob(str(ROOT / "data" / "backfill" / "counts" / "*.csv")))
     if not files:
         raise SystemExit("No data yet in data/counts/. Let the logger run first.")
     df = pd.concat((pd.read_csv(f, dtype={"camera_id": str}) for f in files), ignore_index=True)
