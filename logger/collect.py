@@ -217,7 +217,12 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
         seen[cid] = md5
 
         if detector:
-            counts, w, h = detector.count(jpeg)
+            try:
+                counts, w, h = detector.count(jpeg)
+            except Exception as e:  # truncated/corrupt image: skip this camera, retry next poll
+                print(f"[{stamp}] camera {cid}: bad image ({e!r:.80}), skipped", file=sys.stderr)
+                seen.pop(cid, None)
+                continue
         else:
             counts, w, h = {n: "" for n in COCO_VEHICLES.values()}, "", ""
         total = sum(v for v in counts.values() if isinstance(v, int)) if detector else ""

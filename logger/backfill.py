@@ -106,8 +106,12 @@ def run_range(start: dt.datetime, end: dt.datetime, step_min: int, tag: str) -> 
                     img = collect.session.get(info["url"], timeout=30)
                     if img.status_code != 200:
                         continue
+                    try:
+                        counts, w, h = detector.count(img.content)
+                    except Exception as e:
+                        print(f"{stamp} camera {cid}: bad image ({e!r:.80}), skipped", file=sys.stderr)
+                        continue
                     seen[cid] = info["md5"]
-                    counts, w, h = detector.count(img.content)
                     rows.append({"logged_at_sgt": stamp, "image_time_sgt": collect.to_sgt(info["time"]),
                                  "checkpoint": collect.CAMERAS[cid][0], "camera_id": cid, **counts,
                                  "total": sum(counts.values()), "img_w": w, "img_h": h, "md5": info["md5"]})
