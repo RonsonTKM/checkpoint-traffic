@@ -3,93 +3,75 @@
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 8,
+   "car": 11,
    "motorcycle": 0,
-   "truck": 0
+   "truck": 1
   },
   "directions": {
-   "jb_to_sg": 1,
-   "sg_to_jb": 7,
+   "jb_to_sg": 2,
+   "sg_to_jb": 10,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T01:31:29+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/849ff7de-76be-409e-80f1-6ff6ad649fcb.jpg",
+  "image_time_sgt": "2026-12-13T01:36:29+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/74f9657a-5233-4ba7-a4d0-b16a2bfbffcd.jpg",
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 8
+  "total": 12
  },
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 21,
+   "car": 12,
    "motorcycle": 0,
    "truck": 1
   },
   "directions": {
-   "jb_to_sg": 15,
-   "sg_to_jb": 7,
+   "jb_to_sg": 7,
+   "sg_to_jb": 6,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T01:31:29+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/54ea23a7-567d-40a6-b21f-bed17fca44a3.jpg",
+  "image_time_sgt": "2026-12-13T01:36:29+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b46a5efe-3001-4250-9cee-6efb0ab60200.jpg",
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 22
+  "total": 13
  },
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 5,
+   "car": 1,
    "motorcycle": 1,
-   "truck": 0
+   "truck": 1
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 5,
-   "unassigned": 1
+   "sg_to_jb": 3,
+   "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T01:31:29+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/bc9b4605-ef46-4b83-864a-48a6e8e6277f.jpg",
+  "image_time_sgt": "2026-12-13T01:36:29+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/4cbcb6c1-6b02-4bd7-8ab4-f7641ed3624b.jpg",
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 6
+  "total": 3
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 1,
-   "motorcycle": 0,
+   "car": 4,
+   "motorcycle": 2,
    "truck": 2
   },
   "directions": {
-   "jb_to_sg": 1,
-   "sg_to_jb": 2,
-   "unassigned": 0
+   "jb_to_sg": 4,
+   "sg_to_jb": 0,
+   "unassigned": 4
   },
-  "image_time_sgt": "2026-12-13T01:31:29+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/f023c96a-1807-4b86-9ca6-d0be2bf31f7f.jpg",
+  "image_time_sgt": "2026-12-13T01:36:29+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/6f12856f-926d-4a5c-8f33-2e86e4d8de93.jpg",
   "name": "Second Link at Tuas",
-  "total": 3
+  "total": 8
  },
  "4712": {
-  "checkpoint": "tuas",
-  "counts": {
-   "bus": 0,
-   "car": 2,
-   "motorcycle": 0,
-   "truck": 0
-  },
-  "directions": {
-   "jb_to_sg": 0,
-   "sg_to_jb": 2,
-   "unassigned": 0
-  },
-  "image_time_sgt": "2026-12-13T01:31:29+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/dee23019-feb9-4f09-bd6e-fe5f2f81b172.jpg",
-  "name": "AYE after Tuas West Road",
-  "total": 2
- },
- "4713": {
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
@@ -102,8 +84,26 @@
    "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-13T01:31:29+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/1c22f301-a5ce-4ca2-9742-5ac4a1cea90b.jpg",
+  "image_time_sgt": "2026-12-13T01:36:29+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/1ebb8cc4-641e-4ec3-98ca-748ff0d557e5.jpg",
+  "name": "AYE after Tuas West Road",
+  "total": 1
+ },
+ "4713": {
+  "checkpoint": "tuas",
+  "counts": {
+   "bus": 0,
+   "car": 0,
+   "motorcycle": 0,
+   "truck": 1
+  },
+  "directions": {
+   "jb_to_sg": 0,
+   "sg_to_jb": 1,
+   "unassigned": 0
+  },
+  "image_time_sgt": "2026-12-13T01:36:29+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/994c4fdb-f21b-435d-9043-115eae55e658.jpg",
   "name": "Tuas Checkpoint",
   "total": 1
  }
