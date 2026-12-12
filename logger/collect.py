@@ -32,6 +32,9 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zones  # noqa: E402
+
 SGT = ZoneInfo("Asia/Singapore")
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -59,6 +62,7 @@ COCO_VEHICLES = {3: "car", 4: "motorcycle", 6: "bus", 8: "truck"}
 COUNT_FIELDS = [
     "logged_at_sgt", "image_time_sgt", "checkpoint", "camera_id",
     "car", "motorcycle", "bus", "truck", "total", "img_w", "img_h", "md5",
+    "sg_to_jb", "jb_to_sg", "unassigned",
 ]
 TRAVEL_FIELDS = [
     "logged_at_sgt", "expressway", "direction", "far_end_point",
@@ -136,7 +140,8 @@ class Detector:
         self.tf = self.weights.transforms()
         self.decode = torchvision.io.decode_image
 
-    def count(self, jpeg: bytes) -> tuple[dict[str, int], int, int]:
+    def detect(self, jpeg: bytes) -> tuple[list[tuple[str, float, float, list[float]]], int, int]:
+        """Return [(class, cx, cy, box_px)], width, height. cx/cy are normalised box centres."""
         t = self.torch
         img = self.decode(t.frombuffer(bytearray(jpeg), dtype=t.uint8))
         if img.shape[0] == 1:
@@ -144,10 +149,21 @@ class Detector:
         h, w = int(img.shape[1]), int(img.shape[2])
         with t.inference_mode():
             pred = self.model([self.tf(img[:3])])[0]
-        counts = {name: 0 for name in COCO_VEHICLES.values()}
-        for label in pred["labels"].tolist():
+        out = []
+        for label, box in zip(pred["labels"].tolist(), pred["boxes"].tolist()):
             if label in COCO_VEHICLES:
-                counts[COCO_VEHICLES[label]] += 1
+                x1, y1, x2, y2 = box
+                out.append((COCO_VEHICLES[label], (x1 + x2) / 2 / w, (y1 + y2) / 2 / h, box))
+        return out, w, h
+
+    def count(self, jpeg: bytes, camera_id: str = "") -> tuple[dict[str, int], int, int]:
+        """Counts per vehicle class, plus per direction (sg_to_jb / jb_to_sg / unassigned)."""
+        dets, w, h = self.detect(jpeg)
+        counts = {name: 0 for name in COCO_VEHICLES.values()}
+        counts.update({d: 0 for d in zones.DIRECTIONS})
+        for cls, cx, cy, _ in dets:
+            counts[cls] += 1
+            counts[zones.direction(camera_id, cx, cy)] += 1
         return counts, w, h
 
 
@@ -156,6 +172,11 @@ def append_rows(path: Path, fields: list[str], rows: list[dict]) -> None:
     if not rows:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        with path.open() as f:
+            header = f.readline().strip().split(",")
+        if header != fields:  # older file layout: start a new file rather than mix columns
+            path = path.with_name(path.stem + "_v2" + path.suffix)
     new = not path.exists()
     with path.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
@@ -187,6 +208,7 @@ def update_latest(rows: list[dict], cams: dict[str, dict]) -> None:
             "image_time_sgt": r["image_time_sgt"] or r["logged_at_sgt"],
             "image_url": cams[cid]["url"], "total": r["total"],
             "counts": {k: r[k] for k in COCO_VEHICLES.values()},
+            "directions": {k: r[k] for k in zones.DIRECTIONS} if zones.splits(cid) else None,
         }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(latest, indent=1, sort_keys=True))
@@ -218,14 +240,14 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
 
         if detector:
             try:
-                counts, w, h = detector.count(jpeg)
+                counts, w, h = detector.count(jpeg, cid)
             except Exception as e:  # truncated/corrupt image: skip this camera, retry next poll
                 print(f"[{stamp}] camera {cid}: bad image ({e!r:.80}), skipped", file=sys.stderr)
                 seen.pop(cid, None)
                 continue
         else:
-            counts, w, h = {n: "" for n in COCO_VEHICLES.values()}, "", ""
-        total = sum(v for v in counts.values() if isinstance(v, int)) if detector else ""
+            counts, w, h = {n: "" for n in (*COCO_VEHICLES.values(), *zones.DIRECTIONS)}, "", ""
+        total = sum(counts[k] for k in COCO_VEHICLES.values()) if detector else ""
         rows.append({
             "logged_at_sgt": stamp, "image_time_sgt": to_sgt(info["time"]),
             "checkpoint": CAMERAS[cid][0], "camera_id": cid, **counts,

@@ -87,6 +87,8 @@ def probe() -> None:
 def run_range(start: dt.datetime, end: dt.datetime, step_min: int, tag: str) -> None:
     detector = collect.Detector()
     out_csv = OUT / "counts" / f"{tag}.csv"
+    if out_csv.exists() and out_csv.open().readline().strip().split(",") != collect.COUNT_FIELDS:
+        out_csv = out_csv.with_name(out_csv.stem + "_v2.csv")
     done = set()
     if out_csv.exists():  # resume: skip timepoints already processed
         import csv
@@ -107,14 +109,14 @@ def run_range(start: dt.datetime, end: dt.datetime, step_min: int, tag: str) -> 
                     if img.status_code != 200:
                         continue
                     try:
-                        counts, w, h = detector.count(img.content)
+                        counts, w, h = detector.count(img.content, cid)
                     except Exception as e:
                         print(f"{stamp} camera {cid}: bad image ({e!r:.80}), skipped", file=sys.stderr)
                         continue
                     seen[cid] = info["md5"]
                     rows.append({"logged_at_sgt": stamp, "image_time_sgt": collect.to_sgt(info["time"]),
                                  "checkpoint": collect.CAMERAS[cid][0], "camera_id": cid, **counts,
-                                 "total": sum(counts.values()), "img_w": w, "img_h": h, "md5": info["md5"]})
+                                 "total": sum(counts[k] for k in collect.COCO_VEHICLES.values()), "img_w": w, "img_h": h, "md5": info["md5"]})
                 collect.append_rows(out_csv, collect.COUNT_FIELDS, rows)
                 n_rows += len(rows)
                 fails = 0
