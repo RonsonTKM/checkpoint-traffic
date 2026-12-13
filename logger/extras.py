@@ -160,12 +160,23 @@ def log_incidents(key: str, stamp: str, day: str) -> None:
     _append("incidents", day, ["logged_at_sgt", "checkpoint", "type", "message", "lat", "lon"], rows)
 
 
+def log_buses_safe(stamp: str, day: str) -> None:
+    """Bus positions every poll (not just once per chunk): successive GPS fixes of the same bus through the
+    checkpoint give a measured crossing time, the ground truth for calibrating minutes."""
+    key = os.environ.get("LTA_ACCOUNT_KEY", "").strip()
+    if not key:
+        return
+    try:
+        log_buses(key, stamp, day)
+    except Exception as e:
+        print(f"[{stamp}] buses failed: {e!r:.200}", file=sys.stderr)
+
+
 def log_all(stamp: str, day: str) -> None:
     jobs = [("rain", lambda: log_rain(stamp, day))]
     key = os.environ.get("LTA_ACCOUNT_KEY", "").strip()
     if key:
         jobs += [("speedbands", lambda: log_speedbands(key, stamp, day)),
-                 ("buses", lambda: log_buses(key, stamp, day)),
                  ("incidents", lambda: log_incidents(key, stamp, day))]
     for name, fn in jobs:
         try:

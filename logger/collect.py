@@ -258,6 +258,10 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
             "end_point": v.get("EndPoint"), "est_time_min": v.get("EstTime"),
         } for v in tt])
 
+    if log_travel:
+        import extras
+        extras.log_buses_safe(stamp, f"{now:%Y-%m-%d}")
+
     summary = ", ".join(f"{r['camera_id']}={r['total']}" for r in rows) or "no new images"
     print(f"[{stamp}] {summary}")
     return len(rows)

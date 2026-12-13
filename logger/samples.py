@@ -33,7 +33,12 @@ def annotate() -> None:
         if (ann / f.name).exists():  # already annotated
             continue
         cid = f.name.split("_")[0]
-        dets, w, h = det.detect(f.read_bytes())
+        try:
+            dets, w, h = det.detect(f.read_bytes())
+        except OSError as e:  # truncated download: drop it rather than stop the whole run
+            print("skipping", f.name, e)
+            f.unlink()
+            continue
         im = Image.open(f).convert("RGB")
         d = ImageDraw.Draw(im)
         rule = zones.ZONES.get(cid, ("both",))
