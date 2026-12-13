@@ -237,7 +237,7 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
             "total": total, "img_w": w, "img_h": h, "md5": md5,
         })
 
-        if time.time() - last_saved.get(cid, 0) >= save_every_s:
+        if save_every_s > 0 and time.time() - last_saved.get(cid, 0) >= save_every_s:
             p = IMAGES / now.strftime("%Y-%m-%d") / cid / f"{now:%H%M}.jpg"
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(jpeg)
@@ -268,7 +268,7 @@ def main() -> None:
     ap.add_argument("--once", action="store_true", help="poll once and exit")
     ap.add_argument("--interval", type=int, default=120, help="seconds between polls (default 120)")
     ap.add_argument("--duration-min", type=float, default=0, help="stop after N minutes (0 = forever)")
-    ap.add_argument("--save-every", type=int, default=10, help="keep an image per camera every N minutes")
+    ap.add_argument("--save-every", type=int, default=10, help="keep an image per camera every N minutes (0 = never)")
     ap.add_argument("--no-detect", action="store_true", help="skip vehicle counting")
     ap.add_argument("--no-extras", action="store_true", help="skip rain / speed band / bus / incident logging")
     args = ap.parse_args()
