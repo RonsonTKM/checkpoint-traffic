@@ -66,7 +66,7 @@ jobs:
           done
 
       - name: Queue the next run (no gap if the schedule is late)
-        if: always()
+        if: ${{ !cancelled() }}   # cancelling a run by hand stops the chain
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run collect.yml --repo ${{ github.repository }} --ref main || true
