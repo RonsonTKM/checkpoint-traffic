@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write   # lets the run queue its own successor (scheduled runs alone proved unreliable)
 
 jobs:
   collect:
@@ -63,6 +64,12 @@ jobs:
               done
             fi
           done
+
+      - name: Queue the next run (no gap if the schedule is late)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run collect.yml --repo ${{ github.repository }} --ref main || true
 
       - name: Keep sampled images (90 days)
         if: always()
