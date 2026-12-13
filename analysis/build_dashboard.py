@@ -87,7 +87,7 @@ def _rising(vals: np.ndarray, now_slot: int):
     return seq[-1] > seq[-3]
 
 
-def outlook(usual_mean: list, now_slot: int, now: float) -> str:
+def outlook(usual_mean: list, now_slot: int, now: float, with_clear_time: bool = True) -> str:
     """What usually happens next, from the usual curve for today's weekday."""
     if not usual_mean or now_slot + 4 >= 96 or np.isnan(now):
         return ""
@@ -98,7 +98,7 @@ def outlook(usual_mean: list, now_slot: int, now: float) -> str:
         msg = "Usually similar in an hour"
     else:
         msg = "Usually builds over the next hour" if nxt > now else "Usually eases over the next hour"
-    if now >= 0.35:  # currently above Light: find when it usually drops to Light
+    if with_clear_time and now >= 0.35:  # currently above Light: find when it usually drops to Light
         for i in range(now_slot + 1, 96):
             v = usual_mean[i]
             if v is not None and v < 0.35:
@@ -203,6 +203,7 @@ def main() -> None:
         recent = [v for v in vals[: now_slot + 1][-2:] if not np.isnan(v)]
         now = recent[-1] if recent else float("nan")
         u = (usual.get("mean") or [None] * 96)[now_slot]
+        clear = time_to_clear(hist, now, now_ts, _rising(vals, now_slot))
         result["streams"][key] = {
             "label": LABELS[key], "checkpoint": cp, "direction": col, "cameras": cams,
             "today": [None if np.isnan(v) else round(float(v), 3) for v in vals],
@@ -212,8 +213,8 @@ def main() -> None:
             "vs_usual": vs_usual(now, float("nan") if u is None else u),
             "trend": trend(vals, now_slot),
             "how_bad": how_bad(hist, now),
-            "clear": time_to_clear(hist, now, now_ts, _rising(vals, now_slot)),
-            "outlook": outlook(usual.get("mean") or [], now_slot, now) if days >= 7 else "",
+            "clear": clear,
+            "outlook": outlook(usual.get("mean") or [], now_slot, now, not clear) if days >= 7 else "",
             "queue_reach": queue_reach(df, key, base["scale"].get(key, {}), now_ts),
         }
     sys.path.insert(0, str(ROOT / "logger"))
