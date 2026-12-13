@@ -21,6 +21,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_predictability import LABELS, SLOT, STREAMS, congestion_index, load_counts, stream_scale  # noqa: E402
+from clear_forecast import Analogs, fmt_min  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data"
@@ -123,35 +124,71 @@ def how_bad(hist: pd.Series, now: float) -> str:
     return f"Busier than {pct:.0f}% of all times, and than {pk:.0f}% of daily peaks"
 
 
-def time_to_clear(hist: pd.Series, now: float, now_ts: pd.Timestamp, rising: bool | None) -> str:
-    """How long did similar past jams (similar level, similar time of day, same trend) take to drop to Light?"""
-    h = hist.dropna()
-    if np.isnan(now) or len(h) < 96 * 7:
-        return ""
+def trend_dir(vals: np.ndarray, now_slot: int) -> str:
+    t = trend(vals, now_slot)
+    return "up" if t.startswith("Worsening") else "down" if t.startswith("Easing") else "flat"
+
+
+def leave_steps(now_ts: pd.Timestamp) -> tuple[list[int], list[str]]:
+    """'Now' plus every :00 / :30 over the next 6 hours, as 15-min steps from now."""
+    steps, labels = [0], ["Now"]
+    t = now_ts.floor("30min") + pd.Timedelta(minutes=30)
+    while t <= now_ts + pd.Timedelta(hours=6):
+        steps.append(int(round((t - now_ts).total_seconds() / 900)))
+        labels.append(t.strftime("%H:%M"))
+        t += pd.Timedelta(minutes=30)
+    return steps, labels
+
+
+def clear_forecast(hist: pd.Series, now: float, now_ts: pd.Timestamp, rising) -> dict:
+    steps, labels = leave_steps(now_ts)
+    fc = Analogs(hist).forecast(now, now_ts, rising, steps) if len(hist) else None
+    out = {"n": 0, "points": [], "clear_min": None, "text": ""}
+    if fc is None:
+        return out
+    out["n"] = fc["n"]
+    if not fc["points"]:
+        out["text"] = "Not enough similar past moments yet to estimate a clear time"
+        return out
+    for p, lab in zip(fc["points"], labels):
+        out["points"].append({"t": lab, "med": p["med"], "q1": p["q1"], "q3": p["q3"], "level": p["level"]})
+    p0 = out["points"][0]
     if now < JAM_LEVEL:
-        return ""
-    tol = max(0.1, 0.2 * now)
-    mins_of_day = h.index.hour * 60 + h.index.minute
-    now_m = now_ts.hour * 60 + now_ts.minute
-    diff = np.abs(((mins_of_day - now_m) + 720) % 1440 - 720)
-    prev = h.shift(2)  # 30 min earlier
-    cand = h[(np.abs(h - now) <= tol) & (diff <= 120) & (h.index < now_ts - pd.Timedelta(hours=8))]
-    if rising is not None:
-        cand = cand[((cand - prev.reindex(cand.index)) > 0) == rising]
-    waits, last = [], None
-    for t in cand.index:
-        if last is not None and t - last < pd.Timedelta(hours=3):  # one case per jam
-            continue
-        after = h[(h.index > t) & (h.index <= t + pd.Timedelta(hours=8))]
-        below = after[after < JAM_LEVEL]
-        if len(below):
-            waits.append((below.index[0] - t).total_seconds() / 60)
-            last = t
-    if len(waits) < 5:
-        return "Not enough similar past jams yet to estimate a clear time"
-    q1, med, q3 = np.percentile(waits, [25, 50, 75])
-    f = lambda m: f"{int(m // 60)}h {int(m % 60):02d}m" if m >= 60 else f"{int(m)} min"
-    return f"Similar jams cleared in about {f(med)} (usually {f(q1)} to {f(q3)}, {len(waits)} past cases)"
+        out["clear_min"] = 0
+        out["text"] = "No jam to clear right now"
+        out["points"][0].update(med=0, q1=0, q3=0)
+    else:
+        out["clear_min"] = p0["med"]
+        out["text"] = (f"Clears in about {fmt_min(p0['med'])} (usually {fmt_min(p0['q1'])} to {fmt_min(p0['q3'])}, "
+                       f"from {fc['n']} similar past jams)")
+    return out
+
+
+CP_NAME = {"woodlands": "Woodlands", "tuas": "Tuas"}
+
+
+def decide(direction: str, streams: dict) -> dict:
+    """Woodlands vs Tuas for one direction."""
+    w, t = streams.get(f"woodlands_{direction}", {}), streams.get(f"tuas_{direction}", {})
+    mw, mt = w.get("clear_min"), t.get("clear_min")
+    to = "JB" if direction == "sg_to_jb" else "SG"
+    out = {"to": to, "pick": None, "text": ""}
+    if mw is None or mt is None:
+        out["text"] = "Not enough data to compare the two crossings right now"
+        return out
+    if mw == 0 and mt == 0:
+        out["text"] = "Both crossings are clear right now: use the nearer one"
+        return out
+    if abs(mw - mt) < 15:
+        out["text"] = "About the same at both: use the nearer one"
+        return out
+    best, other, mb, mo = ("woodlands", "tuas", mw, mt) if mw < mt else ("tuas", "woodlands", mt, mw)
+    out["pick"] = best
+    if mb == 0:
+        out["text"] = f"Pick {CP_NAME[best]}: it's clear now, while {CP_NAME[other]} needs about {fmt_min(mo)} to clear"
+    else:
+        out["text"] = f"Pick {CP_NAME[best]}: its jam should clear about {fmt_min(mo - mb)} sooner than {CP_NAME[other]}'s"
+    return out
 
 
 def build_baseline(df: pd.DataFrame) -> dict:
@@ -203,7 +240,9 @@ def main() -> None:
         recent = [v for v in vals[: now_slot + 1][-2:] if not np.isnan(v)]
         now = recent[-1] if recent else float("nan")
         u = (usual.get("mean") or [None] * 96)[now_slot]
-        clear = time_to_clear(hist, now, now_ts, _rising(vals, now_slot))
+        fc = clear_forecast(hist, now, now_ts, _rising(vals, now_slot))
+        clear = fc["text"] if fc["clear_min"] else ""
+        recent2h = hist[(hist.index > now_ts - pd.Timedelta(hours=2)) & (hist.index <= now_ts)]
         result["streams"][key] = {
             "label": LABELS[key], "checkpoint": cp, "direction": col, "cameras": cams,
             "today": [None if np.isnan(v) else round(float(v), 3) for v in vals],
@@ -214,9 +253,14 @@ def main() -> None:
             "trend": trend(vals, now_slot),
             "how_bad": how_bad(hist, now),
             "clear": clear,
+            "clear_min": fc["clear_min"],
+            "leave": fc["points"],
+            "trend_dir": trend_dir(vals, now_slot),
+            "spark": [round(float(v), 3) for v in recent2h.dropna().to_numpy()],
             "outlook": outlook(usual.get("mean") or [], now_slot, now, not clear) if days >= 7 else "",
             "queue_reach": queue_reach(df, key, base["scale"].get(key, {}), now_ts),
         }
+    result["decision"] = {d: decide(d, result["streams"]) for d in ("sg_to_jb", "jb_to_sg")}
     sys.path.insert(0, str(ROOT / "logger"))
     import zones
     (OUT / "zones.json").write_text(json.dumps(zones.ZONES))
