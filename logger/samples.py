@@ -30,6 +30,8 @@ def annotate() -> None:
     ann = out / "annotated"
     ann.mkdir(exist_ok=True)
     for f in sorted(out.glob("*.jpg")):
+        if (ann / f.name).exists():  # already annotated
+            continue
         cid = f.name.split("_")[0]
         dets, w, h = det.detect(f.read_bytes())
         im = Image.open(f).convert("RGB")
