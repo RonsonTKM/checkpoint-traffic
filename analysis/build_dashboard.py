@@ -212,6 +212,24 @@ def build_baseline(df: pd.DataFrame) -> dict:
     return out
 
 
+def camera_levels(df: pd.DataFrame, base: dict, now_ts: pd.Timestamp) -> dict:
+    """Per camera and direction: vehicles in the last 10 min vs that camera's 'very busy' count."""
+    recent = df[df["t"] >= now_ts - pd.Timedelta(minutes=10)]
+    out: dict = {}
+    for key, (cp, col, cams) in STREAMS.items():
+        scale = base["scale"].get(key, {})
+        for cid in cams:
+            v = recent.loc[recent["camera_id"] == cid, col].dropna()
+            if v.empty:
+                continue
+            e = {"count": round(float(v.mean()), 1)}
+            if scale.get(cid):
+                r = float(v.mean()) / scale[cid]
+                e.update(ratio=round(r, 2), level=level(r), queued=r >= JAM_RATIO)
+            out.setdefault(cid, {})[col] = e
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df = load_counts()
@@ -261,6 +279,7 @@ def main() -> None:
             "queue_reach": queue_reach(df, key, base["scale"].get(key, {}), now_ts),
         }
     result["decision"] = {d: decide(d, result["streams"]) for d in ("sg_to_jb", "jb_to_sg")}
+    result["cams"] = camera_levels(df, base, now_ts)
     sys.path.insert(0, str(ROOT / "logger"))
     import zones
     (OUT / "zones.json").write_text(json.dumps(zones.ZONES))
