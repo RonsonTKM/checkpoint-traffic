@@ -39,7 +39,7 @@ ZONES = {
         ([(0.64, 0.24), (1.0, 0.24), (1.0, 0.80), (0.78, 0.80), (0.68, 0.45)], JB_SG),
     ]),
     # AYE after Tuas West Rd: big left carriageway to Johor, upper-right carriageway to City.
-    "4712": ("line", (0.37, 0.07), (1.0, 0.60), JB_SG, SG_JB),
+    "4712": ("yline", [(0.20, 0.02), (0.3125, 0.12), (0.625, 0.389), (0.885, 0.63), (1.0, 0.73)], JB_SG, SG_JB),  # split on the median: far road=to city, near road=to Tuas checkpoint (re-checked 13/12/2026)
     # Tuas checkpoint: curved road on the right goes to Johor; left road comes out to AYE.
     "4713": ("xsplit", 0.65, JB_SG, SG_JB),
 }
