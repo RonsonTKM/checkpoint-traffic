@@ -50,7 +50,7 @@ CHAINS = {
     "woodlands_jb_to_sg": [("2701", "along the Causeway into SG")],
     "tuas_sg_to_jb": [("4703", "on the Second Link ramp"), ("4713", "back to Tuas Checkpoint"),
                       ("4712", "back onto the AYE (after Tuas West Rd)")],
-    "tuas_jb_to_sg": [("4703", "in the Tuas arrival plaza"), ("4713", "past Tuas Checkpoint")],
+    "tuas_jb_to_sg": [("4703", "in the Tuas arrival plaza")],
 }
 JAM_RATIO = 0.6  # camera counts >= 60% of its 'very busy' level => treat that stretch as queued
 
@@ -167,8 +167,17 @@ def clear_forecast(hist: pd.Series, now: float, now_ts: pd.Timestamp, rising) ->
 CP_NAME = {"woodlands": "Woodlands", "tuas": "Tuas"}
 
 
+# Paused 14/12/2026: vehicle counts miss packed queues (esp. at night), so minutes and picks were misleading.
+# Re-enable once the queue measure is rebuilt and checked against real crossing times.
+ESTIMATES_PAUSED = True
+PAUSED_TEXT = ("Paused: our camera counting misses packed queues, especially in the dark, so wait estimates "
+               "were wrong. Use the live cameras below while we fix it.")
+
+
 def decide(direction: str, streams: dict) -> dict:
     """Woodlands vs Tuas for one direction."""
+    if ESTIMATES_PAUSED:
+        return {"to": "JB" if direction == "sg_to_jb" else "SG", "pick": None, "paused": True, "text": PAUSED_TEXT}
     w, t = streams.get(f"woodlands_{direction}", {}), streams.get(f"tuas_{direction}", {})
     mw, mt = w.get("clear_min"), t.get("clear_min")
     to = "JB" if direction == "sg_to_jb" else "SG"
@@ -258,7 +267,8 @@ def main() -> None:
         recent = [v for v in vals[: now_slot + 1][-2:] if not np.isnan(v)]
         now = recent[-1] if recent else float("nan")
         u = (usual.get("mean") or [None] * 96)[now_slot]
-        fc = clear_forecast(hist, now, now_ts, _rising(vals, now_slot))
+        fc = ({"n": 0, "points": [], "clear_min": None, "text": ""} if ESTIMATES_PAUSED
+              else clear_forecast(hist, now, now_ts, _rising(vals, now_slot)))
         clear = fc["text"] if fc["clear_min"] else ""
         recent2h = hist[(hist.index > now_ts - pd.Timedelta(hours=2)) & (hist.index <= now_ts)]
         result["streams"][key] = {

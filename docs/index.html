@@ -92,9 +92,9 @@
 <script>
 const STREAMS = {
   woodlands_sg_to_jb: { title: "Woodlands · SG → JB", cams: ["2701","2702","2704"] },
-  woodlands_jb_to_sg: { title: "Woodlands · JB → SG", cams: ["2701","2702"] },
+  woodlands_jb_to_sg: { title: "Woodlands · JB → SG", cams: ["2701"] },
   tuas_sg_to_jb:      { title: "Tuas · SG → JB",      cams: ["4703","4713","4712"] },
-  tuas_jb_to_sg:      { title: "Tuas · JB → SG",      cams: ["4703","4713"] },
+  tuas_jb_to_sg:      { title: "Tuas · JB → SG",      cams: ["4703"] },
 };
 const COLORS = { "Calibrating":"var(--muted)", "Light":"var(--light)", "Moderate":"var(--moderate)", "Heavy":"var(--heavy)", "Very heavy":"var(--vheavy)" };
 const charts = {};
@@ -228,7 +228,7 @@ function renderCams(today, latest) {
       const lv = today?.cams?.[id] || {};
       return `<div class="camtile"><canvas data-cam="${id}" data-url="${c.image_url}"></canvas>
         <div class="cn">${label} <span style="color:var(--muted);font-weight:400;font-size:12px">· ${fmt(c.image_time_sgt).split(", ")[1] || ""}</span></div>
-        <div class="cd">${camTag("sg_to_jb", lv.sg_to_jb)}${camTag("jb_to_sg", lv.jb_to_sg)}</div></div>`;
+        <div class="cd">${today?.decision?.sg_to_jb?.paused ? "" : camTag("sg_to_jb", lv.sg_to_jb) + camTag("jb_to_sg", lv.jb_to_sg)}</div></div>`;
     }).join("");
     g.querySelectorAll("canvas[data-cam]").forEach(cv => drawCamBoth(cv, cv.dataset.url, cv.dataset.cam));
   }
@@ -252,6 +252,8 @@ function renderDecide(today) {
       const p0 = (d.leave || [])[0];
       const rng = d.clear_min ? `range ${fmtMin(p0?.q1)}–${fmtMin(p0?.q3)}` : (d.level === "Light" ? "no jam now" : "");
       const lvl = d.level || "No data";
+      if (dec.paused) return `<div class="row"><div class="name">${cp === "woodlands" ? "Woodlands" : "Tuas"}</div>
+        <div class="mins">–</div><div class="meta">estimate paused · see live cameras</div><div class="rng"></div></div>`;
       return `<div class="row ${dec.pick === cp ? "best" : ""}">
         <div class="name">${cp === "woodlands" ? "Woodlands" : "Tuas"}${dec.pick === cp ? " ✓" : ""}</div>
         <div class="mins">${d.clear_min ? "~" + fmtMin(d.clear_min) : fmtMin(d.clear_min)}</div>
@@ -259,6 +261,7 @@ function renderDecide(today) {
         <div class="rng">${rng}</div></div>`;
     }).join("");
     const W = today?.streams?.[`woodlands_${dir}`]?.leave || [], T = today?.streams?.[`tuas_${dir}`]?.leave || [];
+    card.querySelector(".leave").style.display = card.querySelector(".note").style.display = (W.length || T.length) ? "" : "none";
     const labs = (W.length ? W : T).map(p => p.t);
     const ds = [
       { label:"Woodlands", data:W.map(p => p.med), rng:W, backgroundColor:"#6172f3" },
