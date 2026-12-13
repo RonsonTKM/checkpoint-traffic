@@ -80,6 +80,13 @@ def trend(vals: np.ndarray, now_slot: int) -> str:
     return ("Worsening" if d > 0 else "Easing") + f" over the last 30 min ({past:.2f} → {cur:.2f})"
 
 
+def _rising(vals: np.ndarray, now_slot: int):
+    seq = [v for v in vals[: now_slot + 1] if not np.isnan(v)]
+    if len(seq) < 3:
+        return None
+    return seq[-1] > seq[-3]
+
+
 def outlook(usual_mean: list, now_slot: int, now: float) -> str:
     """What usually happens next, from the usual curve for today's weekday."""
     if not usual_mean or now_slot + 4 >= 96 or np.isnan(now):
@@ -98,6 +105,53 @@ def outlook(usual_mean: list, now_slot: int, now: float) -> str:
                 msg += f"; usually back to light by {i // 4:02d}:{(i % 4) * 15:02d}"
                 break
     return msg
+
+
+JAM_LEVEL = 0.35  # below this = Light
+
+
+def how_bad(hist: pd.Series, now: float) -> str:
+    """Where 'now' sits in the stream's full history (all 15-min slots)."""
+    h = hist.dropna()
+    if np.isnan(now) or len(h) < 96 * 7:
+        return ""
+    pct = min(99.0, float((h < now).mean() * 100))
+    if now < JAM_LEVEL:
+        return "No real jam right now"
+    peaks = h.groupby(h.index.date).max()
+    pk = min(99.0, float((peaks < now).mean() * 100))
+    return f"Busier than {pct:.0f}% of all times, and than {pk:.0f}% of daily peaks"
+
+
+def time_to_clear(hist: pd.Series, now: float, now_ts: pd.Timestamp, rising: bool | None) -> str:
+    """How long did similar past jams (similar level, similar time of day, same trend) take to drop to Light?"""
+    h = hist.dropna()
+    if np.isnan(now) or len(h) < 96 * 7:
+        return ""
+    if now < JAM_LEVEL:
+        return ""
+    tol = max(0.1, 0.2 * now)
+    mins_of_day = h.index.hour * 60 + h.index.minute
+    now_m = now_ts.hour * 60 + now_ts.minute
+    diff = np.abs(((mins_of_day - now_m) + 720) % 1440 - 720)
+    prev = h.shift(2)  # 30 min earlier
+    cand = h[(np.abs(h - now) <= tol) & (diff <= 120) & (h.index < now_ts - pd.Timedelta(hours=8))]
+    if rising is not None:
+        cand = cand[((cand - prev.reindex(cand.index)) > 0) == rising]
+    waits, last = [], None
+    for t in cand.index:
+        if last is not None and t - last < pd.Timedelta(hours=3):  # one case per jam
+            continue
+        after = h[(h.index > t) & (h.index <= t + pd.Timedelta(hours=8))]
+        below = after[after < JAM_LEVEL]
+        if len(below):
+            waits.append((below.index[0] - t).total_seconds() / 60)
+            last = t
+    if len(waits) < 5:
+        return "Not enough similar past jams yet to estimate a clear time"
+    q1, med, q3 = np.percentile(waits, [25, 50, 75])
+    f = lambda m: f"{int(m // 60)}h {int(m % 60):02d}m" if m >= 60 else f"{int(m)} min"
+    return f"Similar jams cleared in about {f(med)} (usually {f(q1)} to {f(q3)}, {len(waits)} past cases)"
 
 
 def build_baseline(df: pd.DataFrame) -> dict:
@@ -142,7 +196,8 @@ def main() -> None:
     days = base.get("days_of_history", 0)
     result = {"updated_sgt": now_ts.isoformat(timespec="minutes"), "days_of_history": days, "streams": {}}
     for key, (cp, col, cams) in STREAMS.items():
-        s = congestion_index(df[df["t"] >= today], key, base["scale"].get(key, {}))
+        hist = congestion_index(df, key, base["scale"].get(key, {}))
+        s = hist[hist.index >= today] if len(hist) else hist
         vals = s.reindex(pd.date_range(today, periods=96, freq=SLOT)).to_numpy() if len(s) else np.full(96, np.nan)
         usual = base["streams"].get(key, {}).get(dow, {})
         recent = [v for v in vals[: now_slot + 1][-2:] if not np.isnan(v)]
@@ -156,9 +211,14 @@ def main() -> None:
             "level": level(now) if days >= 7 else ("Calibrating" if not np.isnan(now) else "No data"),
             "vs_usual": vs_usual(now, float("nan") if u is None else u),
             "trend": trend(vals, now_slot),
+            "how_bad": how_bad(hist, now),
+            "clear": time_to_clear(hist, now, now_ts, _rising(vals, now_slot)),
             "outlook": outlook(usual.get("mean") or [], now_slot, now) if days >= 7 else "",
             "queue_reach": queue_reach(df, key, base["scale"].get(key, {}), now_ts),
         }
+    sys.path.insert(0, str(ROOT / "logger"))
+    import zones
+    (OUT / "zones.json").write_text(json.dumps(zones.ZONES))
     (OUT / "today.json").write_text(json.dumps(result, separators=(",", ":")))
     print(f"dashboard: {result['updated_sgt']} " +
           ", ".join(f"{k}={v['level']}/{v['vs_usual']}" for k, v in result["streams"].items()))

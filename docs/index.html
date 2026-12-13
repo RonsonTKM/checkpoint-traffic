@@ -23,8 +23,10 @@
   h2 { font-size:18px; margin:0; }
   .badge { font-weight:600; padding:3px 10px; border-radius:999px; color:#fff; font-size:13px; white-space:nowrap; }
   .vs { color:var(--muted); margin:4px 0 10px; }
+  .bad { font-weight:600; margin-top:6px; }
+  .clear { font-size:16px; font-weight:600; margin:4px 0; }
   .cams { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
-  .cam img { width:100%; border-radius:8px; display:block; background:var(--line); aspect-ratio:16/9; object-fit:cover; }
+  .cam canvas { width:100%; border-radius:8px; display:block; background:var(--line); aspect-ratio:16/9; }
   .cam div { font-size:12px; color:var(--muted); margin-top:3px; }
   .chart { height:190px; }
   .facts { margin:0 0 10px; padding-left:18px; font-size:14px; }
@@ -42,7 +44,8 @@
 <main id="main"></main>
 <footer>
   Congestion index: 1.0 = as busy as the busiest 5% of the time. "Usual" = average for this weekday and time.
-  Directions are split by lane zones on each camera (Second Link bridge lanes are left out because they get contraflowed).
+  Each panel dims the lanes of the other direction. Second Link bridge lanes are left out (contraflowed at peaks).
+  "Clear" times come from how long similar past jams took to fall back to light traffic, not from measured wait times.
   Shows the Singapore side only. Auto-refreshes every 2 minutes.<br>
   Contains information from Traffic Images accessed from data.gov.sg (LTA), made available under the terms of the
   <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence version 1.0</a>. Not an official LTA or ICA service.
@@ -56,6 +59,59 @@ const STREAMS = {
 };
 const COLORS = { "Calibrating":"var(--muted)", "Light":"var(--light)", "Moderate":"var(--moderate)", "Heavy":"var(--heavy)", "Very heavy":"var(--vheavy)" };
 const charts = {};
+let ZONES = null;
+
+// Region (normalised polygons) of a camera image that belongs to one direction.
+function zoneShapes(cid, dir) {
+  const r = (ZONES || {})[cid];
+  if (!r || r[0] === "both") return null;
+  const B = 3;  // far outside the image
+  if (r[0] === "xsplit") {
+    const left = r[2] === dir, x = r[1];
+    if (!left && r[3] !== dir) return [];
+    return [left ? [[-B,-B],[x,-B],[x,B],[-B,B]] : [[x,-B],[B,-B],[B,B],[x,B]]];
+  }
+  if (r[0] === "line") {
+    const [[x1,y1],[x2,y2]] = [r[1], r[2]], dx = x2-x1, dy = y2-y1;
+    const sgn = r[4] === dir ? 1 : r[3] === dir ? -1 : 0;
+    if (!sgn) return [];
+    const nx = -dy*sgn*10, ny = dx*sgn*10;
+    return [[[x1-dx*10,y1-dy*10],[x2+dx*10,y2+dy*10],[x2+dx*10+nx,y2+dy*10+ny],[x1-dx*10+nx,y1-dy*10+ny]]];
+  }
+  if (r[0] === "yline") {
+    const pts = r[1], above = r[2] === dir;
+    if (!above && r[3] !== dir) return [];
+    const ext = (a, b, x) => [x, a[1] + (b[1]-a[1]) * (x-a[0]) / (b[0]-a[0])];
+    const line = [ext(pts[0], pts[1], -B), ...pts, ext(pts[pts.length-2], pts[pts.length-1], B)];
+    const edge = above ? -50 : 50;
+    return [[...line, [B, edge], [-B, edge]]];
+  }
+  if (r[0] === "poly") return r[2] === dir ? [r[1]] : [];
+  if (r[0] === "polys") return r[1].filter(p => p[1] === dir).map(p => p[0]);
+  return null;
+}
+
+// Draw the camera image, dimming everything outside this direction's lanes.
+function drawCam(canvas, url, shapes) {
+  const img = new Image();
+  img.onload = () => {
+    const w = canvas.width = img.naturalWidth / 2, h = canvas.height = img.naturalHeight / 2;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, w, h);
+    if (!shapes) return;
+    const m = document.createElement("canvas"); m.width = w; m.height = h;
+    const mc = m.getContext("2d");
+    mc.fillStyle = "rgba(0,0,0,0.62)"; mc.fillRect(0, 0, w, h);
+    mc.globalCompositeOperation = "destination-out";
+    for (const poly of shapes) {
+      mc.beginPath();
+      poly.forEach(([x, y], i) => i ? mc.lineTo(x*w, y*h) : mc.moveTo(x*w, y*h));
+      mc.closePath(); mc.fill();
+    }
+    ctx.drawImage(m, 0, 0);
+  };
+  img.src = url;
+}
 const labels = Array.from({length:96}, (_, i) => `${String(Math.floor(i/4)).padStart(2,"0")}:${String((i%4)*15).padStart(2,"0")}`);
 const fmt = iso => iso ? new Date(iso).toLocaleString("en-SG", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false, timeZone:"Asia/Singapore"}) : "–";
 
@@ -77,6 +133,7 @@ async function render() {
   let today = null, latest = {};
   try { today = await getJSON("today.json"); } catch (e) {}
   try { latest = await getJSON("latest.json"); } catch (e) {}
+  if (!ZONES) { try { ZONES = await getJSON("zones.json"); } catch (e) { ZONES = {}; } }
   document.getElementById("updated").textContent = today
     ? `Updated ${fmt(today.updated_sgt)} SGT · ${today.days_of_history} days of history`
     : "No analysis yet: the logger hasn't produced data. Camera images below are still live.";
@@ -89,13 +146,15 @@ async function render() {
       card = document.createElement("section");
       card.className = "card"; card.id = "card-" + cp;
       card.innerHTML = `<div class="top"><h2>${STREAMS[cp].title}</h2><span class="badge"></span></div>
-        <div class="vs"></div><ul class="facts"></ul><div class="chart"><canvas></canvas></div><div class="cams"></div>`;
+        <div class="bad"></div><div class="clear"></div><div class="vs"></div><ul class="facts"></ul><div class="chart"><canvas></canvas></div><div class="cams"></div>`;
       main.appendChild(card);
     }
     const lvl = d.level || "No data";
     const b = card.querySelector(".badge");
     b.textContent = lvl + (d.now_index != null ? ` · ${d.now_index.toFixed(2)}` : "");
     b.style.background = COLORS[lvl] || "var(--muted)";
+    card.querySelector(".bad").textContent = d.how_bad || "";
+    card.querySelector(".clear").textContent = d.clear ? "⏱ " + d.clear : "";
     card.querySelector(".vs").textContent = d.vs_usual || "";
     card.querySelector(".facts").innerHTML = [d.trend, d.queue_reach, d.outlook].filter(Boolean)
       .map(t => `<li>${t.startsWith("Worsening") ? "▲ " : t.startsWith("Easing") ? "▼ " : ""}${t}</li>`).join("");
@@ -104,9 +163,10 @@ async function render() {
     cams.innerHTML = STREAMS[cp].cams.filter(id => latest[id]).map(id => {
       const c = latest[id];
       const n = c.directions ? `${c.directions[dir]} going this way` : `${c.total} vehicles, both directions`;
-      return `<div class="cam"><a href="${c.image_url}" target="_blank" rel="noopener"><img loading="lazy" src="${c.image_url}" alt="${c.name}"></a>
+      return `<div class="cam"><a href="${c.image_url}" target="_blank" rel="noopener"><canvas data-cam="${id}" data-url="${c.image_url}"></canvas></a>
         <div>${c.name} · ${n} · ${fmt(c.image_time_sgt)}</div></div>`;
     }).join("");
+    cams.querySelectorAll("canvas").forEach(cv => drawCam(cv, cv.dataset.url, zoneShapes(cv.dataset.cam, dir)));
 
     const ds = [
       { label:"Today", data:d.today || [], borderColor:css("var(--heavy)"), borderWidth:2, pointRadius:0, spanGaps:false, tension:.25 },
