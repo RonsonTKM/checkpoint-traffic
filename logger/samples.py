@@ -6,9 +6,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import collect, backfill, datetime as dt
 
 TIMES = ["05/12/2026 07:00", "04/12/2026 18:30", "06/12/2026 21:00", "07/12/2026 07:00"]  # Sat AM, Fri PM, Sun PM, Mon AM
+_req = collect.ROOT / "samples" / "request.txt"
+_extra = [l.strip() for l in (_req.read_text().splitlines() if _req.exists() else []) if l.strip()[:2].isdigit() and "/" in l]
+if _extra:  # request.txt can list extra times (DD/MM/YYYY HH:MM, SGT) to sample
+    TIMES = _extra
 out = collect.ROOT / "docs" / "samples"
 out.mkdir(parents=True, exist_ok=True)
-for t in (TIMES if len(sys.argv) == 1 else []):
+for t in (TIMES if len(sys.argv) == 1 or (len(sys.argv) > 1 and _extra) else []):
     at = dt.datetime.strptime(t, "%d/%m/%Y %H:%M").replace(tzinfo=collect.SGT)
     for cid, info in backfill.snapshot(at).items():
         r = collect.session.get(info["url"], timeout=30)
