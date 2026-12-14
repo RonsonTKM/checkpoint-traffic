@@ -1630,3 +1630,27 @@ dashboard: 2026-12-14T20:29+08:00 woodlands_sg_to_jb=Moderate/68% busier than us
 [2026-12-14T20:33:34+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
 [2026-12-14T20:33:34+08:00] no new images
 dashboard: 2026-12-14T20:33+08:00 woodlands_sg_to_jb=Moderate/45% busier than usual, woodlands_jb_to_sg=Moderate/About usual, tuas_sg_to_jb=Light/40% quieter than usual, tuas_jb_to_sg=No data/Not enough history yet
+[0;93m2026-12-14 20:33:37.841821562 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[2026-12-14T20:33:37+08:00] speedbands failed: HTTPError('404 Client Error: Not Found for url: https://datamall2.mytransport.sg/ltaodataservice/v3/TrafficSpeedBands?%24skip=0')
+[2026-12-14T20:33:37+08:00] incidents failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/TrafficIncidents')
+[2026-12-14T20:33:39+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-14T20:33:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-14T20:33:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-14T20:33:39+08:00] 2701=36, 2702=6, 2704=26, 4703=30, 4712=4, 4713=2
+[2026-12-14T20:34:39+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-14T20:34:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-14T20:34:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-14T20:34:39+08:00] no new images
+[2026-12-14T20:35:39+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-14T20:35:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-14T20:35:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-14T20:35:39+08:00] no new images
+[2026-12-14T20:36:39+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-14T20:36:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-14T20:36:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-14T20:36:39+08:00] 2701=32, 2702=10, 2704=31, 4703=22, 4712=4, 4713=3
+[2026-12-14T20:37:39+08:00] warning: cameras not in feed: 2706, 4707
+[2026-12-14T20:37:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-14T20:37:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-14T20:37:39+08:00] no new images
+dashboard: 2026-12-14T20:37+08:00 woodlands_sg_to_jb=Moderate/53% busier than usual, woodlands_jb_to_sg=Moderate/17% busier than usual, tuas_sg_to_jb=Light/37% quieter than usual, tuas_jb_to_sg=No data/Not enough history yet
