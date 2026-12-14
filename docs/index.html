@@ -56,6 +56,11 @@
   .camtile .cd { font-size:13px; display:flex; gap:10px; flex-wrap:wrap; }
   .tag { display:inline-flex; align-items:center; gap:5px; }
   .sw { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .replay { display:flex; gap:10px; align-items:center; margin:8px 0 4px; flex-wrap:wrap; }
+  .replay button { padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:600; }
+  .replay input { flex:1; min-width:140px; }
+  .replay .rt { font-size:13px; color:var(--muted); min-width:120px; }
+  .fx { font-size:13px; color:var(--muted); margin-top:2px; }
   .legend { font-size:13px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }
   h3.sec { max-width:1100px; margin:20px auto 0; padding:0 20px; font-size:16px; color:var(--muted); font-weight:600; }
   footer { max-width:1100px; margin:auto; padding:0 20px 24px; color:var(--muted); font-size:12px; }
@@ -65,6 +70,7 @@
 <header>
   <h1>Checkpoint traffic now</h1>
   <div class="sub" id="updated">Loading…</div>
+  <div class="fx" id="fx"></div>
   <div class="stale" id="stale"></div>
   <a class="log" href="log.html">＋ Log a crossing (tap-to-time)</a>
 </header>
@@ -74,6 +80,7 @@
   <div class="legend"><span class="tag"><span class="sw" style="background:#6172f3"></span>lanes going to JB</span>
     <span class="tag"><span class="sw" style="background:#f79009"></span>lanes going to SG</span>
     <span>Each row runs from inland Singapore to the border: traffic to JB moves along it, traffic to SG moves back.</span></div>
+  <div class="replay"><button id="rp-btn">▶ Play last hour</button><input type="range" id="rp-slider" min="0" max="12" value="12" disabled><span class="rt" id="rp-time">Live</span></div>
 </section>
 <h3 class="sec">Details and trends</h3>
 <main id="main"></main>
@@ -85,6 +92,8 @@
   Congestion index: 1.0 = as busy as the busiest 5% of the time. "Usual" = average for this weekday and time.
   Camera lanes are coloured by direction. Second Link bridge lanes are left out (contraflowed at peaks).
   "Clear" times come from how long similar past jams took to fall back to light traffic, not from measured wait times.
+  Not affiliated with ICA, LTA or JPJ; for reference only, always follow officers and official notices at the checkpoint.
+  Exchange rate from <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>.
   Shows the Singapore side only. Auto-refreshes every 2 minutes.<br>
   Contains information from Traffic Images accessed from data.gov.sg (LTA), made available under the terms of the
   <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence version 1.0</a>. Not an official LTA or ICA service.
@@ -233,6 +242,51 @@ function renderCams(today, latest) {
     g.querySelectorAll("canvas[data-cam]").forEach(cv => drawCamBoth(cv, cv.dataset.url, cv.dataset.cam));
   }
 }
+// ---- last-hour replay, straight from the data.gov.sg archive (nothing stored by us)
+const RP = { frames: [], idx: 12, timer: null, live: true };
+const sgtIso = d => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 19);
+async function loadReplay() {
+  const now = Date.now(), frames = [];
+  const ts = Array.from({length: 12}, (_, i) => new Date(now - (60 - i * 5) * 60e3));
+  const res = await Promise.all(ts.map(t => fetch(`https://api.data.gov.sg/v1/transport/traffic-images?date_time=${sgtIso(t)}`)
+    .then(r => r.ok ? r.json() : null).catch(() => null)));
+  res.forEach((j, i) => {
+    const cams = {};
+    for (const c of j?.items?.[0]?.cameras || []) cams[c.camera_id] = { url: c.image, t: c.timestamp };
+    if (Object.keys(cams).length) frames.push({ at: ts[i], cams });
+  });
+  frames.forEach(f => Object.values(f.cams).forEach(c => { const im = new Image(); im.src = c.url; }));  // preload
+  return frames;
+}
+function showFrame(i) {
+  RP.idx = i;
+  document.getElementById("rp-slider").value = i;
+  const live = i >= RP.frames.length;
+  RP.live = live;
+  document.getElementById("rp-time").textContent = live ? "Live" :
+    "Replay " + RP.frames[i].at.toLocaleTimeString("en-GB", {timeZone:"Asia/Singapore", hour:"2-digit", minute:"2-digit"});
+  document.querySelectorAll("#camsec canvas[data-cam]").forEach(cv => {
+    const c = live ? { url: cv.dataset.url } : RP.frames[i].cams[cv.dataset.cam];
+    if (c) drawCamBoth(cv, c.url, cv.dataset.cam);
+  });
+}
+async function playReplay() {
+  const btn = document.getElementById("rp-btn"), sl = document.getElementById("rp-slider");
+  if (RP.timer) { clearInterval(RP.timer); RP.timer = null; btn.textContent = "▶ Play last hour"; return; }
+  btn.textContent = "Loading…";
+  RP.frames = await loadReplay();
+  if (!RP.frames.length) { btn.textContent = "Replay unavailable"; return; }
+  sl.max = RP.frames.length; sl.disabled = false;
+  btn.textContent = "■ Stop";
+  let i = 0; showFrame(0);
+  RP.timer = setInterval(() => { i++; if (i > RP.frames.length) { clearInterval(RP.timer); RP.timer = null; btn.textContent = "▶ Play last hour"; return; } showFrame(i); }, 900);
+}
+async function loadFx() {
+  try {
+    const j = await (await fetch("https://open.er-api.com/v6/latest/SGD")).json();
+    if (j.result === "success") document.getElementById("fx").textContent = `1 SGD = ${j.rates.MYR.toFixed(3)} MYR (updated daily)`;
+  } catch (e) {}
+}
 const leaveCharts = {};
 function renderDecide(today) {
   const box = document.getElementById("decide");
@@ -333,8 +387,11 @@ async function render() {
     });
   }
 }
+document.getElementById("rp-btn").onclick = playReplay;
+document.getElementById("rp-slider").oninput = e => { if (RP.timer) { clearInterval(RP.timer); RP.timer = null; document.getElementById("rp-btn").textContent = "▶ Play last hour"; } showFrame(+e.target.value); };
+loadFx();
 render();
-setInterval(render, 120000);
+setInterval(() => { if (RP.live) render(); }, 120000);
 </script>
 </body>
 </html>
