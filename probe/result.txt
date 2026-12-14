@@ -1,0 +1,19 @@
+== https://api.data.gov.sg/v1/transport/traffic-images?date_time=2026-12-14T18:00:00
+HTTP/2 200 
+content-type: application/json
+access-control-allow-origin: *
+access-control-allow-methods: GET,OPTIONS
+{"items":[{"timestamp":"2026-12-14T17:59:58+08:00","cameras":[{"timestamp":"2026-12-14T17:56:18+08:00","image":"https://images.data.gov.sg/api/traffic-images/2026/12/e8f78713-8d3c-4f3c-9175-b79d0efce67c.jpg","location":{"latitude":1.447023728,"longitude":103.7716543},"camera_id":"2701","image_metadata":{"height":1080,"width":1920,"md5":"f751d9c6f1294c5e12e8c535d9a6be6f"}},{"timestamp":"2026-12-14T17:56:18+08:00","image":"https://images.data.gov.sg/api/traffic-images/2026/12/6cac063a-32d8-44da-ba18-c94aaf8d5971.jpg","location":{"latitude":1.445554109,"longitude":103.7683397},"camera_id":"2702",
+== https://api.data.gov.sg/v1/transport/traffic-images
+HTTP/2 200 
+content-type: application/json
+access-control-allow-origin: *
+access-control-allow-methods: GET,OPTIONS
+{"items":[{"timestamp":"2026-12-14T22:49:49+08:00","cameras":[{"timestamp":"2026-12-14T22:46:09+08:00","image":"https://images.data.gov.sg/api/traffic-images/2026/12/4d143279-fd10-4cdf-beaf-680b8b4230be.jpg","location":{"latitude":1.447023728,"longitude":103.7716543},"camera_id":"2701","image_metadata":{"height":1080,"width":1920,"md5":"df32903b6ed1e32801f6c770ba9fb371"}},{"timestamp":"2026-12-14T22:46:09+08:00","image":"https://images.data.gov.sg/api/traffic-images/2026/12/3e96ef78-1c6c-43bd-8154-bb09480dcdb5.jpg","location":{"latitude":1.445554109,"longitude":103.7683397},"camera_id":"2702",
+== https://open.er-api.com/v6/latest/SGD
+HTTP/2 200 
+content-type: application/json
+access-control-allow-origin: *
+cache-control: public, max-age=3600
+x-content-type-options: NOSNIFF
+{"result":"success","provider":"https://www.exchangerate-api.com","documentation":"https://www.exchangerate-api.com/docs/free","terms_of_use":"https://www.exchangerate-api.com/terms","time_last_update_unix":1797206551,"time_last_update_utc":"Mon, 14 Dec 2026 00:02:31 +0000","time_next_update_unix":1797294301,"time_next_update_utc":"Tue, 15 Dec 2026 00:25:01 +0000","time_eol_unix":0,"base_code":"SGD","rates":{"SGD":1,"AED":2.832332,"AFN":51.667023,"ALL":63.847406,"AMD":276.895653,"ANG":1.380497,"AOA":714.970619,"ARS":1256.436795,"AUD":1.181792,"AWG":1.380497,"AZN":1.312417,"BAM":1.398027,"BBD":
