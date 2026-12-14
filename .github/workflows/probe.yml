@@ -1,0 +1,24 @@
+name: Probe endpoints
+# Push a change to probe/request.txt to check whether browser pages can call an API (CORS) from GitHub's network.
+on:
+  push:
+    branches: [main]
+    paths: [probe/request.txt]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          out=probe/result.txt; : > $out
+          while read -r url; do
+            [ -z "$url" ] && continue; [[ "$url" == \#* ]] && continue
+            echo "== $url" >> $out
+            curl -s -D - -o /tmp/body -H "Origin: https://ronsontkm.github.io" "$url" | grep -iE "^HTTP|access-control|content-type|cache-control" >> $out || true
+            head -c 600 /tmp/body >> $out; echo >> $out
+          done < probe/request.txt
+          git config user.name checkpoint-logger; git config user.email actions@users.noreply.github.com
+          git add $out && git commit -qm "probe result" && for t in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
