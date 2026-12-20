@@ -120,7 +120,7 @@ if [ ! -x "$VENV/bin/python" ]; then python3 -m venv "$VENV"; fi
 grep -v -i '^scikit-learn' "$APP_DIR/requirements.txt" > /tmp/ct-req.txt   # scikit-learn is only for offline analysis
 "$VENV/bin/pip" install -q --upgrade pip
 "$VENV/bin/pip" install -q -r /tmp/ct-req.txt
-chown -R "$SVC_USER:$SVC_USER" "$APP_DIR"
+chown -R "$SVC_USER:$SVC_USER" "$APP_DIR" "$VENV"   # the logger reinstalls packages itself when requirements.txt changes
 
 # ---------------------------------------------------------------- 4. LTA key
 bold "Step 4/6: LTA DataMall key (optional; adds bus, speed and incident data)"

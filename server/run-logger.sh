@@ -35,6 +35,14 @@ sync_repo() {
 }
 
 git pull --rebase -X theirs -q || git rebase --abort 2>/dev/null || true
+# New Python packages after a code update (e.g. onnx for the jammed-lane check, 20/12/2026)
+STAMP="$VENV/.requirements.sha"
+REQ_SHA=$(sha1sum requirements.txt | cut -d' ' -f1)
+if [ "$(cat "$STAMP" 2>/dev/null)" != "$REQ_SHA" ]; then
+  grep -v -i '^scikit-learn' requirements.txt > "$VENV/.req.txt"
+  if "$VENV/bin/pip" install -q -r "$VENV/.req.txt"; then echo "$REQ_SHA" > "$STAMP"; log "packages updated"
+  else log "package update failed (will retry at next restart)"; fi
+fi
 end=$(( $(date +%s) + RUN_HOURS * 3600 ))
 log "logger started: poll every ${POLL_SECONDS}s, publish every ${CHUNK_MIN} min, no images kept"
 while [ "$(date +%s)" -lt "$end" ]; do

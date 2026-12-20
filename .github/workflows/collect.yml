@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main          # a queued run gets the code as it is when it starts, not when it was queued
           fetch-depth: 300   # enough history to see the server's recent commits
 
       # The live logger normally runs on Ronson's server (server/setup.sh). This GitHub job is the backup:
