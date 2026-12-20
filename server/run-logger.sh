@@ -23,7 +23,7 @@ log() { echo "[$(date '+%d/%m/%Y %H:%M:%S')] $*"; }
 sync_repo() {
   # -X theirs: on a conflict keep this server's version of the file (it is the newer one)
   for _ in 1 2 3 4 5; do
-    if git pull --rebase -X theirs -q; then
+    if git pull --rebase --autostash -X theirs -q; then
       git push -q && { log "pushed"; return 0; }
     else
       git rebase --abort 2>/dev/null || true
@@ -34,7 +34,11 @@ sync_repo() {
   return 1
 }
 
-git pull --rebase -X theirs -q || git rebase --abort 2>/dev/null || true
+# Leftover data from an interrupted run would block the pull: commit it first (it is real data), and
+# autostash anything else so a local edit can't stop the update.
+git add data/ docs/data/ 2>/dev/null
+git diff --cached --quiet || git commit -q -m "data: leftover from previous run $(date '+%d/%m/%Y %H:%M') SGT (server)"
+git pull --rebase --autostash -X theirs -q || { git rebase --abort 2>/dev/null; log "start-up pull failed, running on current code"; }
 # New Python packages after a code update (e.g. onnx for the jammed-lane check, 20/12/2026)
 STAMP="$VENV/.requirements.sha"
 REQ_SHA=$(sha1sum requirements.txt | cut -d' ' -f1)

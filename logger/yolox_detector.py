@@ -18,6 +18,24 @@ import numpy as np
 
 MODEL_URL = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/{name}.onnx"
 CACHE = Path(os.environ.get("YOLOX_CACHE", Path.home() / ".cache" / "yolox"))
+
+
+def ort_threads() -> int:
+    """CPU threads for onnxruntime. os.cpu_count() can be badly wrong in containers (a proot host capped at
+    1.25 CPU reports 64, and 64 threads thrash so a chunk never finishes), so: ORT_THREADS (or the older
+    CT_CPU_COUNT) if set, else the cgroup CPU quota and the CPUs this process may run on, capped at 4."""
+    for var in ("ORT_THREADS", "CT_CPU_COUNT"):
+        v = os.environ.get(var, "").strip()
+        if v.isdigit() and int(v) > 0:
+            return int(v)
+    n = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 2)
+    try:  # cgroup v2 quota, e.g. "125000 100000" = 1.25 CPU
+        q, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()[:2]
+        if q != "max":
+            n = min(n, max(1, round(int(q) / int(period))))
+    except (OSError, ValueError):
+        pass
+    return max(1, min(n, 4))
 COCO_VEHICLES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}  # YOLOX uses 0-based COCO-80
 TILE = 640
 
@@ -49,7 +67,8 @@ class YoloxDetector:
             path.parent.mkdir(parents=True, exist_ok=True)
             urllib.request.urlretrieve(MODEL_URL.format(name=name), path)
         opts = ort.SessionOptions()
-        opts.intra_op_num_threads = os.cpu_count() or 2
+        opts.intra_op_num_threads = ort_threads()
+        opts.inter_op_num_threads = 1
         self.sess = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
         self.inp = self.sess.get_inputs()[0].name
         self.thr = score_threshold

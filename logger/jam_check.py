@@ -53,7 +53,8 @@ class LaneFeatures:
     def __init__(self):
         import onnxruntime as ort
         opts = ort.SessionOptions()
-        opts.intra_op_num_threads = os.cpu_count() or 2
+        opts.intra_op_num_threads = Y.ort_threads()
+        opts.inter_op_num_threads = 1
         self.sess = ort.InferenceSession(str(_feature_model()), opts, providers=["CPUExecutionProvider"])
         self.inp = self.sess.get_inputs()[0].name
         self._masks: dict = {}

@@ -145,6 +145,8 @@ if [[ "$ans" =~ ^[Yy] ]]; then
 fi
 grep -q '^POLL_SECONDS=' "$ENV_FILE" || echo "POLL_SECONDS=120" >> "$ENV_FILE"
 grep -q '^TZ=' "$ENV_FILE" || echo "TZ=Asia/Singapore" >> "$ENV_FILE"
+# Detector threads: small VPS/containers often report far more CPUs than they get (proot: 64 shown, 1.25 real)
+grep -q '^ORT_THREADS=' "$ENV_FILE" || echo "ORT_THREADS=2" >> "$ENV_FILE"
 
 # ---------------------------------------------------------------- 5. service
 bold "Step 5/6: starting the logger"
@@ -181,20 +183,23 @@ EOF
   STATUS_CMD="sudo systemctl status checkpoint-logger"
   LOGS_CMD="sudo journalctl -u checkpoint-logger -f"
 else
-  # no systemd (some container hosts): keep it alive with cron instead
+  # no systemd (some container hosts): keep it alive with cron instead.
+  # A lock, not pgrep: under proot pgrep -u never matches, which started a new logger every minute.
+  # flock holds the lock for as long as the logger runs; a second start fails the lock and exits at once.
   cat > /usr/local/bin/checkpoint-logger-keepalive <<EOF
 #!/bin/bash
-pgrep -u $SVC_USER -f run-logger.sh >/dev/null && exit 0
+LOCK=/var/lock/checkpoint-logger.lock
+flock -n \$LOCK true || exit 0
 cd $APP_DIR && set -a && . $ENV_FILE && set +a && \
   VENV=$VENV HOME=$SVC_HOME YOLOX_CACHE=$SVC_HOME/.cache/yolox \
-  nohup sudo -E -u $SVC_USER /bin/bash $APP_DIR/server/run-logger.sh >> /var/log/checkpoint-logger.log 2>&1 &
+  nohup flock -n \$LOCK sudo -E -u $SVC_USER /bin/bash $APP_DIR/server/run-logger.sh >> /var/log/checkpoint-logger.log 2>&1 &
 EOF
   chmod 755 /usr/local/bin/checkpoint-logger-keepalive
   echo "* * * * * root /usr/local/bin/checkpoint-logger-keepalive" > /etc/cron.d/checkpoint-logger
   printf '/var/log/checkpoint-logger.log {\n  weekly\n  rotate 4\n  compress\n  missingok\n  copytruncate\n}\n' > /etc/logrotate.d/checkpoint-logger
   service cron start >/dev/null 2>&1 || cron || true
   /usr/local/bin/checkpoint-logger-keepalive
-  STATUS_CMD="pgrep -af run-logger.sh"
+  STATUS_CMD="ps aux | grep [r]un-logger.sh"
   LOGS_CMD="sudo tail -f /var/log/checkpoint-logger.log"
 fi
 echo "Logger started. The first data push takes about 6-8 minutes (it downloads the detector once)."
