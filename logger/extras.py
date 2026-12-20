@@ -56,8 +56,9 @@ def _dm_get(path: str, key: str, params: dict | None = None):
 
 
 def _dm_all(paths: list[str], key: str, params: dict | None = None) -> list[dict]:
-    """Fetch every page ($skip=500) of the first endpoint version that works."""
-    last = None
+    """Fetch every page ($skip=500) of the first endpoint version that works.
+    On failure, raise the FIRST error: a 401 (bad key) on the current endpoint matters more than a 404 on an old one."""
+    first = None
     for path in paths:
         try:
             out, skip = [], 0
@@ -68,8 +69,8 @@ def _dm_all(paths: list[str], key: str, params: dict | None = None) -> list[dict
                     return out
                 skip += 500
         except requests.HTTPError as e:
-            last = e
-    raise last or RuntimeError("no endpoint worked")
+            first = first or e
+    raise first or RuntimeError("no endpoint worked")
 
 
 # ------------------------------------------------------------------- rain --
@@ -94,7 +95,7 @@ def log_rain(stamp: str, day: str) -> None:
 
 # ------------------------------------------------------------- LTA extras --
 def log_speedbands(key: str, stamp: str, day: str) -> None:
-    links = _dm_all(["v4/TrafficSpeedBands", "v3/TrafficSpeedBands"], key)
+    links = _dm_all(["v4/TrafficSpeedBands"], key)  # v3 was retired; v4 is the current DataMall endpoint
     rows = []
     for l in links:
         try:
@@ -128,12 +129,7 @@ def log_buses(key: str, stamp: str, day: str) -> None:
     for stop in checkpoint_bus_stops(key):
         code = stop["BusStopCode"]
         j = None
-        for path in ("v3/BusArrival", "BusArrivalv2"):
-            try:
-                j = _dm_get(path, key, {"BusStopCode": code})
-                break
-            except requests.HTTPError:
-                continue
+        j = _dm_get("v3/BusArrival", key, {"BusStopCode": code})  # BusArrivalv2 was retired
         for svc in (j or {}).get("Services", []):
             if svc.get("ServiceNo") not in BUS_SERVICES:
                 continue
