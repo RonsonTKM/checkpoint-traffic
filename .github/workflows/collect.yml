@@ -42,6 +42,14 @@ jobs:
             echo "No server push in the last 20 min: running as backup."; echo "alive=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Queue the successor NOW: it waits (concurrency group) and starts the moment this run ends, even if
+      # this run dies or hits its time limit (15/12 a lost runner left a 12 h gap when chaining at the end).
+      - name: Queue the next run
+        if: steps.chk.outputs.alive != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run collect.yml --repo ${{ github.repository }} --ref main || true
+
       - uses: actions/setup-python@v5
         if: steps.chk.outputs.alive != 'true'
         with:
@@ -88,14 +96,6 @@ jobs:
               done
             fi
           done
-
-      - name: Queue the next run (no gap if the schedule is late)
-        if: ${{ !cancelled() && steps.chk.outputs.alive != 'true' }}   # cancelling a run by hand stops the chain
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ -f /tmp/server_alive ] && { echo "Server is live: not queueing another backup run."; exit 0; }
-          gh workflow run collect.yml --repo ${{ github.repository }} --ref main || true
 
       - name: Keep sampled images (90 days)
         if: always()
