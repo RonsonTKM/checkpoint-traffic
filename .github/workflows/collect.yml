@@ -30,7 +30,7 @@ jobs:
           fetch-depth: 300   # enough history to see the server's recent commits
 
       # The live logger normally runs on Ronson's server (server/setup.sh). This GitHub job is the backup:
-      # it stands down while the server has pushed data in the last 20 minutes, and takes over if it stops.
+      # it waits on standby while the server has pushed data in the last 20 minutes, and takes over if it stops.
       - name: Is the server logger live?
         id: chk
         shell: bash
@@ -38,7 +38,7 @@ jobs:
           last=$(git log -1 --author=checkpoint-server --format=%ct || echo 0)
           age=$(( $(date +%s) - ${last:-0} ))
           if [ "${last:-0}" -gt 0 ] && [ "$age" -lt 1200 ]; then
-            echo "Server pushed $((age/60)) min ago: standing down."; echo "alive=true" >> "$GITHUB_OUTPUT"
+            echo "Server pushed $((age/60)) min ago: backup on standby (checks every 4 min)."; echo "alive=true" >> "$GITHUB_OUTPUT"
           else
             echo "No server push in the last 20 min: running as backup."; echo "alive=false" >> "$GITHUB_OUTPUT"
           fi
@@ -46,31 +46,26 @@ jobs:
       # Queue the successor NOW: it waits (concurrency group) and starts the moment this run ends, even if
       # this run dies or hits its time limit (15/12 a lost runner left a 12 h gap when chaining at the end).
       - name: Queue the next run
-        if: steps.chk.outputs.alive != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run collect.yml --repo ${{ github.repository }} --ref main || true
 
       - uses: actions/setup-python@v5
-        if: steps.chk.outputs.alive != 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Cache detector model
-        if: steps.chk.outputs.alive != 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/yolox
           key: yolox-m-v1
 
       - name: Install dependencies
-        if: steps.chk.outputs.alive != 'true'
         run: |
           pip install -r requirements.txt
 
       - name: Collect, publishing to the dashboard every ~5 min
-        if: steps.chk.outputs.alive != 'true'
         shell: bash
         run: |
           set -o pipefail
@@ -80,7 +75,9 @@ jobs:
           while [ "$(date +%s)" -lt "$end" ]; do
             last=$(git log -1 --author=checkpoint-server --format=%ct 2>/dev/null || echo 0)
             if [ "${last:-0}" -gt 0 ] && [ $(( $(date +%s) - last )) -lt 1200 ]; then
-              echo "Server logger is live: stopping this backup run."; touch /tmp/server_alive; break
+              # Server is live: stay on standby instead of exiting, so the backup takes over within ~25 min
+              # if the server stops (20/12/2026: the backup exited, the server stalled, nobody logged for 1 h).
+              sleep 240; git pull -q --rebase -X theirs || git rebase --abort 2>/dev/null || true; continue
             fi
             mkdir -p data/logs
             LOG="data/logs/collect-$(date +%Y-%m-%d)-${GITHUB_RUN_ID}.log"   # one file per run: no merge conflicts
