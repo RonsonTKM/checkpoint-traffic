@@ -5,5 +5,6 @@ pandas>=2.1
 numpy>=1.26
 scikit-learn>=1.4   # only for analysis/check_predictability.py
 onnxruntime>=1.17
+onnx>=1.15          # adds the feature outputs to the YOLOX model (jammed-lane check)
 pillow>=10
 holidays>=0.50

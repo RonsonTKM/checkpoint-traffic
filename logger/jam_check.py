@@ -18,6 +18,18 @@ from PIL import Image, ImageDraw
 import yolox_detector as Y
 from lanes import LANES
 
+MODEL_PATH = Path(__file__).resolve().parent / "jam_model.json"
+LEVELS = ["clear", "busy", "packed"]
+
+
+def is_night(hour: float) -> bool:
+    """Cameras switch to night look roughly 19:00-07:00 SGT (image brightness alone doesn't tell: floodlights)."""
+    return hour < 7 or hour >= 19
+
+
+def lane_key(camera_id: str, direction: str) -> str:
+    return f"{camera_id}:{direction}"
+
 FEAT_NODES = ["1031", "1043", "1044", "1069", "1070"]   # s8 cls feature, s8 obj, s8 cls, s16 obj, s16 cls
 VEH = [2, 3, 5, 7]                                      # COCO car, motorcycle, bus, truck
 
@@ -84,8 +96,8 @@ class LaneFeatures:
             self._masks[key] = np.array(m, bool)
         return self._masks[key]
 
-    def lanes(self, jpeg: bytes, camera_id: str) -> dict[str, np.ndarray]:
-        """Feature vector per queue lane of this camera."""
+    def lanes(self, jpeg: bytes, camera_id: str, hour: float | None = None) -> dict[str, np.ndarray]:
+        """Feature vector per queue lane of this camera. hour = SGT hour of the image (sets the night flag)."""
         lanes = LANES.get(camera_id)
         if not lanes:
             return {}
@@ -93,7 +105,7 @@ class LaneFeatures:
         rgb = np.array(im)
         dens, feat = self.maps(rgb)
         gray = np.array(im.convert("L").resize((dens.shape[1], dens.shape[0])), np.float32) / 255
-        night = float(gray.mean() < 0.35)
+        night = float(is_night(hour)) if hour is not None else 0.0
         out = {}
         for direction, poly in lanes.items():
             m = self._mask(poly, *dens.shape)
@@ -109,3 +121,38 @@ class LaneFeatures:
 
 HAND_NAMES = ["dens_mean", "dens_p90", "dens>0.05", "dens>0.15", "dens>0.3", "bright_mean", "bright_std",
               "bright>0.7", "night"]
+
+
+class JamModel:
+    """Numpy-only scorer for the trained lane model (logger/jam_model.json, written by analysis/train_jam.py)."""
+
+    def __init__(self, path: Path = MODEL_PATH):
+        import json
+        m = json.loads(Path(path).read_text())
+        self.keys = m["lane_keys"]
+        self.mean = np.array(m["mean"], np.float32)
+        self.scale = np.array(m["scale"], np.float32)
+        self.coef = np.array(m["coef"], np.float32)
+        self.intercept = np.array(m["intercept"], np.float32)
+        self.info = {k: m[k] for k in ("trained_on", "cv") if k in m}
+        self.features = LaneFeatures()
+
+    def vector(self, camera_id: str, direction: str, lane_vec: np.ndarray) -> np.ndarray:
+        oh = np.zeros(len(self.keys), np.float32)
+        k = lane_key(camera_id, direction)
+        if k in self.keys:
+            oh[self.keys.index(k)] = 1
+        return np.concatenate([lane_vec, oh])
+
+    def proba(self, x: np.ndarray) -> np.ndarray:
+        z = ((x - self.mean) / self.scale) @ self.coef.T + self.intercept
+        z = np.exp(z - z.max())
+        return z / z.sum()
+
+    def score(self, jpeg: bytes, camera_id: str, hour: float) -> dict[str, dict]:
+        """{direction: {"level": "clear"|"busy"|"packed", "p": [p_clear, p_busy, p_packed]}} for each queue lane."""
+        out = {}
+        for direction, v in self.features.lanes(jpeg, camera_id, hour).items():
+            p = self.proba(self.vector(camera_id, direction, v))
+            out[direction] = {"level": LEVELS[int(p.argmax())], "p": [round(float(x), 3) for x in p]}
+        return out

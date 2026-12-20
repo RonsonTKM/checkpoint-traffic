@@ -177,6 +177,7 @@ async function getJSON(name) {
 
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v.slice(4,-1)).trim(); }
 
+let LATEST = {};
 const DIRS = { sg_to_jb: "Singapore → JB", jb_to_sg: "JB → Singapore" };
 const fmtMin = m => m == null ? "–" : m === 0 ? "Clear" : m >= 480 ? "8h+" : m >= 60 ? `${Math.floor(m/60)}h ${String(Math.round(m%60/5)*5).padStart(2,"0")}m` : `${Math.round(m/5)*5} min`;
 const ARROW = { up:'<span class="up">▲ worsening</span>', down:'<span class="down">▼ easing</span>', flat:'<span>▶ steady</span>' };
@@ -193,6 +194,34 @@ const ROUTE = [
   ["Tuas", [["4712","AYE before Tuas Checkpoint"], ["4713","Tuas Checkpoint"], ["4703","Second Link"]]],
 ];
 const DIRCOL = { sg_to_jb:"97,114,243", jb_to_sg:"247,144,9" };
+// Jammed-lane check (logger/jam_check.py): queue lanes from the border backwards, as in logger/lanes.py CHAINS.
+const QCHAINS = {
+  woodlands_sg_to_jb: [["2701","the Causeway"], ["2702","the checkpoint approach"], ["2704","the BKE flyover"]],
+  woodlands_jb_to_sg: [["2701","the Causeway"]],
+  tuas_sg_to_jb: [["4703","the Second Link ramp"], ["4713","Tuas Checkpoint"], ["4712","the AYE"]],
+  tuas_jb_to_sg: [["4703","the Tuas arrival plaza"]],
+};
+const JAMCOL = { clear:"var(--light)", busy:"var(--moderate)", packed:"var(--heavy)" };
+const freshJam = (latest, id, dir) => {
+  const c = latest?.[id], j = c?.jam?.[dir];
+  if (!j || !c.image_time_sgt || (Date.now() - Date.parse(c.image_time_sgt)) / 60000 > 20) return null;
+  return j;
+};
+// How far back the queue reaches, from the cameras' lane check.
+function queueReach(latest, cp, dir) {
+  const chain = QCHAINS[`${cp}_${dir}`], seen = chain.map(([id, nm]) => [freshJam(latest, id, dir), nm]);
+  if (seen.every(([j]) => !j)) return null;
+  let reach = null;
+  for (const [j, nm] of seen) { if (j?.level === "packed") reach = nm; else break; }
+  const worst = seen.some(([j]) => j?.level === "packed") ? "packed" : seen.some(([j]) => j?.level === "busy") ? "busy" : "clear";
+  let text;
+  if (dir === "jb_to_sg") text = worst === "packed" ? `${chain[0][1]} packed · the queue may go back into JB, which we can't see`
+    : worst === "busy" ? `${chain[0][1]} busy, not packed` : `${chain[0][1]} clear`;
+  else if (reach) text = chain.length > 1 && reach === chain[chain.length - 1][1] ? `packed all the way back to ${reach} (and maybe beyond)` : `packed back to ${reach}`;
+  else if (worst === "packed") text = `packed at ${seen.find(([j]) => j?.level === "packed")[1]}, gaps nearer the border`;
+  else text = worst === "busy" ? "busy on the SG side, not packed" : "clear on the SG side";
+  return { level: worst, text: text[0].toUpperCase() + text.slice(1) };
+}
 function drawCamBoth(canvas, url, cid) {
   const img = new Image();
   img.onload = () => {
@@ -214,6 +243,12 @@ function drawCamBoth(canvas, url, cid) {
     }
   };
   img.src = url;
+}
+function jamTag(dir, j) {
+  if (!j) return "";
+  const name = dir === "sg_to_jb" ? "To JB" : "To SG";
+  const sw = `<span class="sw" style="background:rgb(${DIRCOL[dir]})"></span>`;
+  return `<span class="tag">${sw}${name} queue: <b style="color:${JAMCOL[j.level]}">${j.level}</b></span>`;
 }
 function camTag(dir, e) {
   const name = dir === "sg_to_jb" ? "To JB" : "To SG";
@@ -237,7 +272,8 @@ function renderCams(today, latest) {
       const lv = today?.cams?.[id] || {};
       return `<div class="camtile"><canvas data-cam="${id}" data-url="${c.image_url}"></canvas>
         <div class="cn">${label} <span style="color:var(--muted);font-weight:400;font-size:12px">· ${fmt(c.image_time_sgt).split(", ")[1] || ""}</span></div>
-        <div class="cd">${today?.decision?.sg_to_jb?.paused ? "" : camTag("sg_to_jb", lv.sg_to_jb) + camTag("jb_to_sg", lv.jb_to_sg)}</div></div>`;
+        <div class="cd">${c.jam ? jamTag("sg_to_jb", freshJam(latest, id, "sg_to_jb")) + jamTag("jb_to_sg", freshJam(latest, id, "jb_to_sg"))
+          : today?.decision?.sg_to_jb?.paused ? "" : camTag("sg_to_jb", lv.sg_to_jb) + camTag("jb_to_sg", lv.jb_to_sg)}</div></div>`;
     }).join("");
     g.querySelectorAll("canvas[data-cam]").forEach(cv => drawCamBoth(cv, cv.dataset.url, cv.dataset.cam));
   }
@@ -306,8 +342,15 @@ function renderDecide(today) {
       const p0 = (d.leave || [])[0];
       const rng = d.clear_min ? `range ${fmtMin(p0?.q1)}–${fmtMin(p0?.q3)}` : (d.level === "Light" ? "no jam now" : "");
       const lvl = d.level || "No data";
-      if (dec.paused) return `<div class="row"><div class="name">${cp === "woodlands" ? "Woodlands" : "Tuas"}</div>
-        <div class="mins">–</div><div class="meta">estimate paused · see live cameras</div><div class="rng"></div></div>`;
+      if (dec.paused) {
+        const q = queueReach(LATEST, cp, dir), acc = today?.jam_model?.exact;
+        if (!q) return `<div class="row"><div class="name">${cp === "woodlands" ? "Woodlands" : "Tuas"}</div>
+          <div class="mins">–</div><div class="meta">no fresh camera check · see live cameras</div><div class="rng"></div></div>`;
+        return `<div class="row"><div class="name">${cp === "woodlands" ? "Woodlands" : "Tuas"}</div>
+          <div class="mins" style="color:${JAMCOL[q.level]}">${q.level[0].toUpperCase() + q.level.slice(1)}</div>
+          <div class="meta">${q.text}</div>
+          <div class="rng" style="grid-column:1/-1;text-align:left">wait minutes paused${acc ? ` · camera check ${Math.round(acc * 100)}% right on test days` : ""}</div></div>`;
+      }
       return `<div class="row ${dec.pick === cp ? "best" : ""}">
         <div class="name">${cp === "woodlands" ? "Woodlands" : "Tuas"}${dec.pick === cp ? " ✓" : ""}</div>
         <div class="mins">${d.clear_min ? "~" + fmtMin(d.clear_min) : fmtMin(d.clear_min)}</div>
@@ -338,6 +381,7 @@ async function render() {
   let today = null, latest = {};
   try { today = await getJSON("today.json"); } catch (e) {}
   try { latest = await getJSON("latest.json"); } catch (e) {}
+  LATEST = latest;
   if (!ZONES) { try { ZONES = await getJSON("zones.json"); } catch (e) { ZONES = {}; } }
   document.getElementById("updated").textContent = today
     ? `Updated ${fmt(today.updated_sgt)} SGT · ${today.days_of_history} days of history`

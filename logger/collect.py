@@ -7,7 +7,8 @@ Every --interval seconds it:
      checkpoint cameras (data.gov.sg real-time API, no key needed).
   2. Counts vehicles in each image with YOLOX-m run on overlapping full-resolution
      tiles (Apache-2.0 licence, OK for commercial use), split by direction (zones.py).
-  3. Appends one row per camera to data/counts/YYYY-MM-DD.csv (SGT timestamps)
+  3. Appends one row per camera to data/counts/YYYY-MM-DD.csv (SGT timestamps), and one row per queue lane
+     to data/jam/YYYY-MM-DD.csv (clear / busy / packed, from logger/jam_check.py)
      and refreshes docs/data/latest.json for the dashboard.
   4. Optionally logs LTA DataMall expressway travel times (BKE/AYE) if an
      LTA_ACCOUNT_KEY is set.
@@ -63,6 +64,9 @@ COUNT_FIELDS = [
     "logged_at_sgt", "image_time_sgt", "checkpoint", "camera_id",
     "car", "motorcycle", "bus", "truck", "total", "img_w", "img_h", "md5",
     "sg_to_jb", "jb_to_sg", "unassigned",
+]
+JAM_FIELDS = [  # jammed-lane check (logger/jam_check.py): one row per queue lane
+    "logged_at_sgt", "image_time_sgt", "camera_id", "direction", "level", "p_clear", "p_busy", "p_packed",
 ]
 TRAVEL_FIELDS = [
     "logged_at_sgt", "expressway", "direction", "far_end_point",
@@ -193,13 +197,15 @@ def update_latest(rows: list[dict], cams: dict[str, dict]) -> None:
             "counts": {k: r[k] for k in COCO_VEHICLES.values()},
             "directions": {k: r[k] for k in zones.DIRECTIONS} if zones.splits(cid) else None,
         }
+        if r.get("_jam"):
+            latest[cid]["jam"] = r["_jam"]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(latest, indent=1, sort_keys=True))
 
 
 # -------------------------------------------------------------------- main --
 def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[str, float],
-             save_every_s: int, log_travel: bool) -> int:
+             save_every_s: int, log_travel: bool, jam=None) -> int:
     now = dt.datetime.now(SGT)
     stamp = now.isoformat(timespec="seconds")
     cams = fetch_camera_list()
@@ -207,7 +213,7 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
     if missing:
         print(f"[{stamp}] warning: cameras not in feed: {', '.join(missing)}", file=sys.stderr)
 
-    rows = []
+    rows, jam_rows = [], []
     for cid, info in sorted(cams.items()):
         try:
             img = session.get(info["url"], timeout=30)
@@ -236,6 +242,20 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
             "checkpoint": CAMERAS[cid][0], "camera_id": cid, **counts,
             "total": total, "img_w": w, "img_h": h, "md5": md5,
         })
+        if jam:
+            img_time = rows[-1]["image_time_sgt"] or stamp
+            try:
+                t = dt.datetime.fromisoformat(img_time)
+                lanes = jam.score(jpeg, cid, t.hour + t.minute / 60)
+            except Exception as e:
+                print(f"[{stamp}] camera {cid}: jam check failed ({e!r:.80})", file=sys.stderr)
+                lanes = {}
+            for d, v in lanes.items():
+                jam_rows.append({"logged_at_sgt": stamp, "image_time_sgt": img_time, "camera_id": cid,
+                                 "direction": d, "level": v["level"], "p_clear": v["p"][0],
+                                 "p_busy": v["p"][1], "p_packed": v["p"][2]})
+            if lanes:
+                rows[-1]["_jam"] = {d: {"level": v["level"], "p_packed": v["p"][2]} for d, v in lanes.items()}
 
         if save_every_s > 0 and time.time() - last_saved.get(cid, 0) >= save_every_s:
             p = IMAGES / now.strftime("%Y-%m-%d") / cid / f"{now:%H%M}.jpg"
@@ -243,7 +263,9 @@ def run_once(detector: Detector | None, seen: dict[str, str], last_saved: dict[s
             p.write_bytes(jpeg)
             last_saved[cid] = time.time()
 
-    append_rows(DATA / "counts" / f"{now:%Y-%m-%d}.csv", COUNT_FIELDS, rows)
+    append_rows(DATA / "counts" / f"{now:%Y-%m-%d}.csv", COUNT_FIELDS,
+                [{k: v for k, v in r.items() if k in COUNT_FIELDS} for r in rows])
+    append_rows(DATA / "jam" / f"{now:%Y-%m-%d}.csv", JAM_FIELDS, jam_rows)
     update_latest(rows, cams)
 
     if log_travel:
@@ -275,9 +297,17 @@ def main() -> None:
     ap.add_argument("--save-every", type=int, default=10, help="keep an image per camera every N minutes (0 = never)")
     ap.add_argument("--no-detect", action="store_true", help="skip vehicle counting")
     ap.add_argument("--no-extras", action="store_true", help="skip rain / speed band / bus / incident logging")
+    ap.add_argument("--no-jam", action="store_true", help="skip the jammed-lane check")
     args = ap.parse_args()
 
     detector = None if args.no_detect else Detector()
+    jam = None
+    if detector and not args.no_jam:
+        try:
+            from jam_check import JamModel
+            jam = JamModel()
+        except Exception as e:  # missing model file or onnx package: keep logging counts
+            print(f"jammed-lane check off: {e!r:.120}", file=sys.stderr)
     if not args.no_extras:
         import extras  # rain always; speed bands, buses, incidents when LTA_ACCOUNT_KEY works
         now = dt.datetime.now(SGT)
@@ -291,7 +321,7 @@ def main() -> None:
     while True:
         started = time.time()
         try:
-            run_once(detector, seen, last_saved, args.save_every * 60, log_travel)
+            run_once(detector, seen, last_saved, args.save_every * 60, log_travel, jam)
             failures = 0
         except Exception as e:  # keep the long-running job alive through API blips
             failures += 1

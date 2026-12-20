@@ -170,8 +170,8 @@ CP_NAME = {"woodlands": "Woodlands", "tuas": "Tuas"}
 # Paused 14/12/2026: vehicle counts miss packed queues (esp. at night), so minutes and picks were misleading.
 # Re-enable once the queue measure is rebuilt and checked against real crossing times.
 ESTIMATES_PAUSED = True
-PAUSED_TEXT = ("Paused: our camera counting misses packed queues, especially in the dark, so wait estimates "
-               "were wrong. Use the live cameras below while we fix it.")
+PAUSED_TEXT = ("Wait minutes are paused until we can check them against real crossing times. "
+               "Below: how far back the queue is packed on the Singapore side, from the camera check.")
 
 
 def decide(direction: str, streams: dict) -> dict:
@@ -290,6 +290,11 @@ def main() -> None:
         }
     result["decision"] = {d: decide(d, result["streams"]) for d in ("sg_to_jb", "jb_to_sg")}
     result["cams"] = camera_levels(df, base, now_ts)
+    try:  # accuracy of the jammed-lane check, shown next to it on the page
+        jm = json.loads((ROOT / "logger" / "jam_model.json").read_text())
+        result["jam_model"] = {"trained_on": jm["trained_on"], **{k: jm["cv"][k] for k in ("exact", "packed_or_not", "days")}}
+    except (OSError, KeyError, ValueError):
+        pass
     sys.path.insert(0, str(ROOT / "logger"))
     import zones
     (OUT / "zones.json").write_text(json.dumps(zones.ZONES))
