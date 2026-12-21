@@ -78,22 +78,22 @@
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 0,
-   "car": 3,
-   "motorcycle": 0,
+   "bus": 1,
+   "car": 0,
+   "motorcycle": 1,
    "truck": 0
   },
   "directions": {
    "jb_to_sg": 1,
    "sg_to_jb": 0,
-   "unassigned": 2
+   "unassigned": 1
   },
-  "image_time_sgt": "2026-12-22T04:31:53+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/f1ca1808-d360-4d98-afa1-ae84ae0bd5d0.jpg",
+  "image_time_sgt": "2026-12-22T04:36:33+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/239b771d-2346-4aa0-82ea-488c4a30fc46.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "clear",
-    "p_packed": 0.0
+    "p_packed": 0.001
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,7 +101,7 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 3
+  "total": 2
  },
  "4712": {
   "checkpoint": "tuas",
@@ -116,8 +116,8 @@
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-22T04:26:33+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/33866bb4-7cd1-4a10-a91f-e9c6fc7df3a3.jpg",
+  "image_time_sgt": "2026-12-22T04:36:33+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e3c33f94-1f56-4167-a4c9-22c05ce9d65d.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -132,23 +132,23 @@
   "counts": {
    "bus": 0,
    "car": 1,
-   "motorcycle": 0,
+   "motorcycle": 1,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 0,
+   "jb_to_sg": 1,
    "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-22T04:31:53+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/102c42bc-5100-4da4-83b8-668e6b3cefea.jpg",
+  "image_time_sgt": "2026-12-22T04:36:33+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/269bbea4-ad7d-4a77-a302-f2f7fbf8955b.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.016
+    "p_packed": 0.351
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 1
+  "total": 2
  }
 }
