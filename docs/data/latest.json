@@ -31,25 +31,25 @@
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 8,
+   "car": 16,
    "motorcycle": 0,
-   "truck": 0
+   "truck": 1
   },
   "directions": {
-   "jb_to_sg": 5,
-   "sg_to_jb": 3,
+   "jb_to_sg": 11,
+   "sg_to_jb": 6,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-22T05:06:15+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/08e22541-d2a0-4d9a-8d36-261b67067ef4.jpg",
+  "image_time_sgt": "2026-12-22T05:26:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/895977ba-5b9f-4f74-bd8b-52a1b1899ce0.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.003
+    "p_packed": 0.01
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 8
+  "total": 17
  },
  "2704": {
   "checkpoint": "woodlands",
@@ -116,12 +116,12 @@
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-22T05:21:15+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b00a64ab-00b8-43b8-85f7-f1968aeeedad.jpg",
+  "image_time_sgt": "2026-12-22T05:26:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/098e6064-dac2-4a54-a25f-1faa20d86ea0.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.005
+    "p_packed": 0.003
    }
   },
   "name": "AYE after Tuas West Road",
@@ -131,24 +131,24 @@
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 0,
-   "motorcycle": 3,
-   "truck": 2
+   "car": 1,
+   "motorcycle": 0,
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 4,
+   "jb_to_sg": 0,
    "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-22T05:21:15+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/683517a9-9a4d-4c72-9107-aaaa3c3c2141.jpg",
+  "image_time_sgt": "2026-12-22T05:26:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e9a13106-57a5-41b5-bd33-db34b10017aa.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.023
+    "p_packed": 0.005
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 5
+  "total": 1
  }
 }
