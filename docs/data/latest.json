@@ -55,45 +55,45 @@
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 1,
+   "car": 2,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 1,
-   "unassigned": 0
+   "sg_to_jb": 0,
+   "unassigned": 2
   },
-  "image_time_sgt": "2026-12-22T04:31:53+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/318c0fa1-b440-4212-b73c-8283f3b4de0f.jpg",
+  "image_time_sgt": "2026-12-22T04:41:54+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/eaec04be-de0c-4366-bc50-b486d589a4d4.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.001
+    "p_packed": 0.0
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 1
+  "total": 2
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 1,
+   "bus": 0,
    "car": 0,
-   "motorcycle": 1,
-   "truck": 0
+   "motorcycle": 0,
+   "truck": 1
   },
   "directions": {
    "jb_to_sg": 1,
    "sg_to_jb": 0,
-   "unassigned": 1
+   "unassigned": 0
   },
-  "image_time_sgt": "2026-12-22T04:36:33+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/239b771d-2346-4aa0-82ea-488c4a30fc46.jpg",
+  "image_time_sgt": "2026-12-22T04:41:54+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/de1b8109-492f-4aa3-8681-c5d4719f0216.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "clear",
-    "p_packed": 0.001
+    "p_packed": 0.002
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,7 +101,7 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 2
+  "total": 1
  },
  "4712": {
   "checkpoint": "tuas",
@@ -116,12 +116,12 @@
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-22T04:36:33+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e3c33f94-1f56-4167-a4c9-22c05ce9d65d.jpg",
+  "image_time_sgt": "2026-12-22T04:41:54+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/026affaa-21fa-4786-aa9e-016d93011f42.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.004
+    "p_packed": 0.009
    }
   },
   "name": "AYE after Tuas West Road",
