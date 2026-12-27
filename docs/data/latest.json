@@ -78,30 +78,30 @@
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 4,
-   "car": 38,
-   "motorcycle": 3,
-   "truck": 5
+   "bus": 3,
+   "car": 39,
+   "motorcycle": 1,
+   "truck": 6
   },
   "directions": {
    "jb_to_sg": 14,
    "sg_to_jb": 1,
-   "unassigned": 35
+   "unassigned": 34
   },
-  "image_time_sgt": "2026-12-28T07:36:36+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/25cad8bd-5af3-445c-9fe8-c2196bb84acc.jpg",
+  "image_time_sgt": "2026-12-28T07:41:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e8fe1abb-7982-4573-9104-b71988042dbb.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "packed",
-    "p_packed": 0.998
+    "p_packed": 0.999
    },
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.0
+    "p_packed": 0.001
    }
   },
   "name": "Second Link at Tuas",
-  "total": 50
+  "total": 49
  },
  "4712": {
   "checkpoint": "tuas",
@@ -130,25 +130,25 @@
  "4713": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 1,
-   "car": 18,
-   "motorcycle": 7,
+   "bus": 0,
+   "car": 0,
+   "motorcycle": 9,
    "truck": 1
   },
   "directions": {
-   "jb_to_sg": 6,
-   "sg_to_jb": 21,
+   "jb_to_sg": 8,
+   "sg_to_jb": 2,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T07:36:36+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a8766003-03c0-43e0-bd83-73dd3e25ea9a.jpg",
+  "image_time_sgt": "2026-12-28T07:41:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/87e056d7-b769-46b3-92d6-54072194deff.jpg",
   "jam": {
    "sg_to_jb": {
-    "level": "packed",
-    "p_packed": 0.997
+    "level": "busy",
+    "p_packed": 0.012
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 27
+  "total": 10
  }
 }
