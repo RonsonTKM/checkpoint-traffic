@@ -239,6 +239,25 @@ def camera_levels(df: pd.DataFrame, base: dict, now_ts: pd.Timestamp) -> dict:
     return out
 
 
+def jam_smoothed(now_ts: pd.Timestamp, window_min: int = 12) -> dict:
+    """Lane check averaged over the last few readings (about 3 polls), so one odd frame doesn't flip the level.
+    {camera_id: {direction: {"level", "p_packed", "n", "image_time_sgt"}}}"""
+    LEVELS = ["clear", "busy", "packed"]  # as logger/jam_check.py
+    days = {now_ts.strftime("%Y-%m-%d"), (now_ts - pd.Timedelta(minutes=window_min)).strftime("%Y-%m-%d")}
+    frames = [pd.read_csv(f) for d in sorted(days) if (f := ROOT / "data" / "jam" / f"{d}.csv").exists()]
+    if not frames:
+        return {}
+    j = pd.concat(frames).drop_duplicates(["image_time_sgt", "camera_id", "direction"])
+    j["t"] = pd.to_datetime(j["image_time_sgt"].str[:19]).dt.tz_localize(SGT)
+    j = j[j["t"] >= j["t"].max() - pd.Timedelta(minutes=window_min)]
+    out: dict = {}
+    for (cid, d), g in j.groupby(["camera_id", "direction"]):
+        p = g[["p_clear", "p_busy", "p_packed"]].mean().to_numpy()
+        out.setdefault(str(cid), {})[d] = {"level": LEVELS[int(p.argmax())], "p_packed": round(float(p[2]), 3),
+                                           "n": int(len(g)), "image_time_sgt": g["image_time_sgt"].max()}
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df = load_counts()
@@ -290,6 +309,10 @@ def main() -> None:
         }
     result["decision"] = {d: decide(d, result["streams"]) for d in ("sg_to_jb", "jb_to_sg")}
     result["cams"] = camera_levels(df, base, now_ts)
+    try:
+        result["jam"] = jam_smoothed(now_ts)
+    except Exception as e:  # never let this block the rest of the dashboard
+        print(f"lane check smoothing skipped: {e!r:.120}")
     try:  # accuracy of the jammed-lane check, shown next to it on the page
         jm = json.loads((ROOT / "logger" / "jam_model.json").read_text())
         result["jam_model"] = {"trained_on": jm["trained_on"], **{k: jm["cv"][k] for k in ("exact", "packed_or_not", "days")}}
