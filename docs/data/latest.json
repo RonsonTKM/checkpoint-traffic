@@ -12,12 +12,12 @@
    "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T04:41:10+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/6f817478-e94f-43d9-afa9-12a16cfeb8a2.jpg",
+  "image_time_sgt": "2026-12-28T04:46:30+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/56b3a77f-7c5d-47ee-a1a4-fa5faaac6da2.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "clear",
-    "p_packed": 0.011
+    "p_packed": 0.001
    },
    "sg_to_jb": {
     "level": "clear",
@@ -30,42 +30,42 @@
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 1,
-   "car": 8,
-   "motorcycle": 1,
+   "bus": 0,
+   "car": 3,
+   "motorcycle": 0,
    "truck": 1
   },
   "directions": {
-   "jb_to_sg": 2,
-   "sg_to_jb": 9,
+   "jb_to_sg": 0,
+   "sg_to_jb": 4,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T04:41:10+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/7805f7da-3c6a-4ea9-867f-cb5b8bdf198e.jpg",
+  "image_time_sgt": "2026-12-28T04:46:30+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e6bb782b-bcb5-4c7e-9029-960e4cfba318.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.035
+    "p_packed": 0.004
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 11
+  "total": 4
  },
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 0,
+   "car": 2,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 0,
+   "sg_to_jb": 2,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T04:31:09+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/f1a90360-d007-4b47-ba78-542c5b1d1f77.jpg",
+  "image_time_sgt": "2026-12-28T04:46:30+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/acebae93-1053-4e5a-958c-6f85a87457a7.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -73,7 +73,7 @@
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 0
+  "total": 2
  },
  "4703": {
   "checkpoint": "tuas",
