@@ -2,70 +2,70 @@
  "2701": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 1,
-   "car": 2,
+   "bus": 2,
+   "car": 1,
    "motorcycle": 0,
-   "truck": 0
+   "truck": 1
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 3,
+   "sg_to_jb": 4,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T06:01:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b63307ec-aefe-460b-815e-7aa286ae59ac.jpg",
+  "image_time_sgt": "2026-12-28T06:11:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/f1036af9-66ec-4f32-b8a8-d96d60b57c4d.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "packed",
     "p_packed": 1.0
    },
    "sg_to_jb": {
-    "level": "clear",
-    "p_packed": 0.116
+    "level": "busy",
+    "p_packed": 0.171
    }
   },
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 3
+  "total": 4
  },
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 0,
-   "car": 9,
-   "motorcycle": 0,
+   "bus": 1,
+   "car": 11,
+   "motorcycle": 3,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 2,
-   "sg_to_jb": 7,
+   "jb_to_sg": 10,
+   "sg_to_jb": 5,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T06:06:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/ee3e41bb-a8c6-4275-a648-8223a9f85e02.jpg",
+  "image_time_sgt": "2026-12-28T06:11:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/23fd6022-dfab-41d8-b9d2-77ae73e8b4ab.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.036
+    "p_packed": 0.028
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 9
+  "total": 15
  },
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 0,
+   "car": 2,
    "motorcycle": 0,
-   "truck": 0
+   "truck": 1
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 0,
+   "sg_to_jb": 3,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T06:06:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/6b269651-565a-4165-9e89-c2624b6482a3.jpg",
+  "image_time_sgt": "2026-12-28T06:11:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e5622195-b890-47fd-847a-81fdfc2cfa5e.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -73,27 +73,27 @@
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 0
+  "total": 3
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 2,
+   "car": 7,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 0,
+   "jb_to_sg": 5,
    "sg_to_jb": 0,
    "unassigned": 2
   },
-  "image_time_sgt": "2026-12-28T06:01:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/32ab6e16-168a-4042-ae4c-3e64d8898120.jpg",
+  "image_time_sgt": "2026-12-28T06:11:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/593be8b8-2d9d-4aa9-9718-90277544153b.jpg",
   "jam": {
    "jb_to_sg": {
-    "level": "busy",
-    "p_packed": 0.2
+    "level": "packed",
+    "p_packed": 0.89
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,7 +101,7 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 2
+  "total": 7
  },
  "4712": {
   "checkpoint": "tuas",
@@ -131,24 +131,24 @@
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 2,
-   "motorcycle": 4,
+   "car": 0,
+   "motorcycle": 7,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 6,
+   "jb_to_sg": 7,
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T06:06:13+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/9a18b8c2-0d7d-47e3-b990-359cf753b719.jpg",
+  "image_time_sgt": "2026-12-28T06:11:13+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/4690b742-9951-453c-b08f-d7135ee02847.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.256
+    "p_packed": 0.359
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 6
+  "total": 7
  }
 }
