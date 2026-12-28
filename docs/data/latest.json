@@ -2,30 +2,30 @@
  "2701": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 3,
-   "car": 32,
+   "bus": 17,
+   "car": 19,
    "motorcycle": 0,
-   "truck": 18
+   "truck": 14
   },
   "directions": {
-   "jb_to_sg": 29,
-   "sg_to_jb": 24,
+   "jb_to_sg": 20,
+   "sg_to_jb": 30,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T16:41:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b5bf48c3-2c78-4072-a42e-c5ca3c623ff1.jpg",
+  "image_time_sgt": "2026-12-28T16:51:37+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/8d240179-591a-448b-be7b-8b6662327321.jpg",
   "jam": {
    "jb_to_sg": {
-    "level": "packed",
-    "p_packed": 0.985
+    "level": "busy",
+    "p_packed": 0.315
    },
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.974
+    "p_packed": 0.978
    }
   },
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 53
+  "total": 50
  },
  "2702": {
   "checkpoint": "woodlands",
@@ -56,92 +56,92 @@
   "counts": {
    "bus": 0,
    "car": 18,
-   "motorcycle": 11,
+   "motorcycle": 2,
    "truck": 1
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 29,
-   "unassigned": 1
+   "sg_to_jb": 19,
+   "unassigned": 2
   },
-  "image_time_sgt": "2026-12-28T16:46:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/1351e0d2-089f-4a56-996d-e68d12333147.jpg",
+  "image_time_sgt": "2026-12-28T16:51:37+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/4ae45d54-4a7e-434e-abfc-1868499fcb76.jpg",
   "jam": {
    "sg_to_jb": {
-    "level": "packed",
-    "p_packed": 0.814
+    "level": "busy",
+    "p_packed": 0.154
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 30
+  "total": 21
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 2,
-   "car": 50,
+   "bus": 4,
+   "car": 41,
    "motorcycle": 10,
-   "truck": 12
+   "truck": 7
   },
   "directions": {
-   "jb_to_sg": 27,
-   "sg_to_jb": 2,
-   "unassigned": 45
+   "jb_to_sg": 26,
+   "sg_to_jb": 1,
+   "unassigned": 35
   },
-  "image_time_sgt": "2026-12-28T16:46:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/f0e9001f-db9a-4497-a006-94289c7ddd09.jpg",
+  "image_time_sgt": "2026-12-28T16:51:37+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/80e0c7c0-6793-4285-a63e-64a6a9fa3a6c.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "packed",
-    "p_packed": 0.969
+    "p_packed": 0.98
    },
    "sg_to_jb": {
     "level": "busy",
-    "p_packed": 0.004
+    "p_packed": 0.002
    }
   },
   "name": "Second Link at Tuas",
-  "total": 74
+  "total": 62
  },
  "4712": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 2,
-   "car": 2,
-   "motorcycle": 3,
-   "truck": 2
+   "bus": 0,
+   "car": 4,
+   "motorcycle": 1,
+   "truck": 1
   },
   "directions": {
-   "jb_to_sg": 3,
+   "jb_to_sg": 0,
    "sg_to_jb": 6,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T16:21:16+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/8d90bf4d-fc2f-400e-9cf0-a3702e10015f.jpg",
+  "image_time_sgt": "2026-12-28T16:51:37+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a764fd9d-9548-4b7b-b84e-52b16e7ea821.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.016
+    "p_packed": 0.036
    }
   },
   "name": "AYE after Tuas West Road",
-  "total": 9
+  "total": 6
  },
  "4713": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 2,
-   "car": 23,
-   "motorcycle": 9,
-   "truck": 1
+   "bus": 0,
+   "car": 24,
+   "motorcycle": 6,
+   "truck": 5
   },
   "directions": {
    "jb_to_sg": 0,
    "sg_to_jb": 35,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T16:46:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/00a7289f-f50e-49b2-a196-bcca4305c142.jpg",
+  "image_time_sgt": "2026-12-28T16:51:37+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/590df7e9-178c-4ad3-84bd-d4314ad2164f.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
