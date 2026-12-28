@@ -54,46 +54,46 @@
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 0,
-   "car": 4,
-   "motorcycle": 0,
+   "bus": 1,
+   "car": 9,
+   "motorcycle": 3,
    "truck": 0
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 4,
-   "unassigned": 0
+   "sg_to_jb": 11,
+   "unassigned": 2
   },
-  "image_time_sgt": "2026-12-29T00:56:36+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e2dc7bce-9378-4cb3-99cf-3ec917f9fa52.jpg",
+  "image_time_sgt": "2026-12-29T01:01:16+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/82d7a3ae-126b-4caf-9f27-08b0dc35e1bf.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.0
+    "p_packed": 0.002
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 4
+  "total": 13
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 0,
-   "motorcycle": 1,
+   "car": 2,
+   "motorcycle": 0,
    "truck": 0
   },
   "directions": {
    "jb_to_sg": 0,
    "sg_to_jb": 0,
-   "unassigned": 1
+   "unassigned": 2
   },
-  "image_time_sgt": "2026-12-29T00:56:36+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a4b94073-f023-47d8-9c25-cfccf1fadc89.jpg",
+  "image_time_sgt": "2026-12-29T01:01:16+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/27801145-471f-4b03-a9ce-6f207a810d66.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "clear",
-    "p_packed": 0.0
+    "p_packed": 0.001
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,7 +101,7 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 1
+  "total": 2
  },
  "4712": {
   "checkpoint": "tuas",
