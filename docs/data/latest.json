@@ -31,25 +31,25 @@
   "checkpoint": "woodlands",
   "counts": {
    "bus": 2,
-   "car": 25,
+   "car": 26,
    "motorcycle": 2,
-   "truck": 14
+   "truck": 7
   },
   "directions": {
-   "jb_to_sg": 4,
-   "sg_to_jb": 39,
+   "jb_to_sg": 3,
+   "sg_to_jb": 34,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T10:41:03+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/0621b5e6-3428-4a91-a477-afac47a848f4.jpg",
+  "image_time_sgt": "2026-12-28T10:46:04+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/0ded1c1b-b76d-48f3-a8dd-1ed2a4517d4b.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.756
+    "p_packed": 0.723
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 43
+  "total": 37
  },
  "2704": {
   "checkpoint": "woodlands",
@@ -79,29 +79,29 @@
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 37,
-   "motorcycle": 4,
-   "truck": 7
+   "car": 34,
+   "motorcycle": 3,
+   "truck": 10
   },
   "directions": {
-   "jb_to_sg": 16,
-   "sg_to_jb": 0,
-   "unassigned": 32
+   "jb_to_sg": 13,
+   "sg_to_jb": 1,
+   "unassigned": 33
   },
-  "image_time_sgt": "2026-12-28T10:41:03+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/6e29d616-e713-48c9-9c7d-2bd5eb0908b0.jpg",
+  "image_time_sgt": "2026-12-28T10:46:04+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a6a6423a-fa6c-40c4-a2b0-bfa671602a5b.jpg",
   "jam": {
    "jb_to_sg": {
-    "level": "packed",
-    "p_packed": 0.645
+    "level": "busy",
+    "p_packed": 0.22
    },
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.0
+    "p_packed": 0.001
    }
   },
   "name": "Second Link at Tuas",
-  "total": 48
+  "total": 47
  },
  "4712": {
   "checkpoint": "tuas",
@@ -130,18 +130,18 @@
  "4713": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 1,
-   "car": 25,
+   "bus": 0,
+   "car": 26,
    "motorcycle": 3,
    "truck": 8
   },
   "directions": {
-   "jb_to_sg": 3,
-   "sg_to_jb": 34,
+   "jb_to_sg": 2,
+   "sg_to_jb": 35,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T10:36:23+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/962b0e35-94c1-4a9f-a12b-62e8107cc55f.jpg",
+  "image_time_sgt": "2026-12-28T10:46:04+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/fee7a664-ce70-4a33-bf30-96e674c66009.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
