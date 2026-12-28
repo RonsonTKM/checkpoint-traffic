@@ -2,30 +2,30 @@
  "2701": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 3,
-   "car": 9,
-   "motorcycle": 1,
-   "truck": 1
+   "bus": 6,
+   "car": 11,
+   "motorcycle": 0,
+   "truck": 6
   },
   "directions": {
-   "jb_to_sg": 5,
-   "sg_to_jb": 9,
+   "jb_to_sg": 6,
+   "sg_to_jb": 17,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-29T06:01:07+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a3bbac98-6a46-4537-895f-2d378f1bf069.jpg",
+  "image_time_sgt": "2026-12-29T06:11:28+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a6b3a97c-a93f-401d-8bb3-649d2a580964.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "packed",
-    "p_packed": 0.991
+    "p_packed": 0.69
    },
    "sg_to_jb": {
-    "level": "busy",
-    "p_packed": 0.372
+    "level": "packed",
+    "p_packed": 0.534
    }
   },
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 14
+  "total": 23
  },
  "2702": {
   "checkpoint": "woodlands",
@@ -107,25 +107,25 @@
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 0,
+   "car": 3,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 0,
+   "jb_to_sg": 3,
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-29T06:01:07+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/9f1984a5-aa19-431b-853d-3134264a149a.jpg",
+  "image_time_sgt": "2026-12-29T06:11:28+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/93fe01af-5349-4e80-b1b8-e7dffd193f03.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.006
+    "p_packed": 0.004
    }
   },
   "name": "AYE after Tuas West Road",
-  "total": 0
+  "total": 3
  },
  "4713": {
   "checkpoint": "tuas",
