@@ -30,26 +30,26 @@
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 1,
-   "car": 4,
+   "bus": 2,
+   "car": 3,
    "motorcycle": 0,
-   "truck": 1
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 1,
-   "sg_to_jb": 5,
+   "jb_to_sg": 4,
+   "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-29T05:36:06+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/3573b8d4-3787-48ca-9da8-ab569ef51422.jpg",
+  "image_time_sgt": "2026-12-29T05:46:27+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/bcf83627-6a7b-4461-898d-526965c2ccfb.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.002
+    "p_packed": 0.003
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 6
+  "total": 5
  },
  "2704": {
   "checkpoint": "woodlands",
@@ -64,8 +64,8 @@
    "sg_to_jb": 2,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-29T05:41:07+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/eca6756c-1de1-425f-93d0-50d4a5acf0ae.jpg",
+  "image_time_sgt": "2026-12-29T05:46:27+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/4856b207-0126-4374-a52b-244ee5c8a4e3.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -79,21 +79,21 @@
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 15,
+   "car": 7,
    "motorcycle": 0,
    "truck": 1
   },
   "directions": {
-   "jb_to_sg": 12,
+   "jb_to_sg": 3,
    "sg_to_jb": 0,
-   "unassigned": 4
+   "unassigned": 5
   },
-  "image_time_sgt": "2026-12-29T05:41:07+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/1edc72ca-8c0c-4a70-99fc-28d7e44d20a7.jpg",
+  "image_time_sgt": "2026-12-29T05:46:27+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/fed76500-1a45-442b-bcba-07225ce78708.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "packed",
-    "p_packed": 0.912
+    "p_packed": 0.741
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,7 +101,7 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 16
+  "total": 8
  },
  "4712": {
   "checkpoint": "tuas",
