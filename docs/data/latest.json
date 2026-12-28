@@ -54,26 +54,26 @@
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 4,
-   "car": 22,
-   "motorcycle": 12,
-   "truck": 2
+   "bus": 0,
+   "car": 21,
+   "motorcycle": 0,
+   "truck": 0
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 37,
-   "unassigned": 3
+   "sg_to_jb": 20,
+   "unassigned": 1
   },
-  "image_time_sgt": "2026-12-28T18:11:20+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/294797b3-4db7-49f1-b5c4-3afaba1a0c9e.jpg",
+  "image_time_sgt": "2026-12-28T18:16:21+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/23c970df-3660-4cf4-b624-ee07c2e3731b.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 1.0
+    "p_packed": 0.989
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 40
+  "total": 21
  },
  "4703": {
   "checkpoint": "tuas",
@@ -108,24 +108,24 @@
   "counts": {
    "bus": 0,
    "car": 20,
-   "motorcycle": 3,
+   "motorcycle": 7,
    "truck": 1
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 24,
+   "sg_to_jb": 28,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-28T18:11:20+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/30489b20-359b-4573-9636-ee4d2ec46d7d.jpg",
+  "image_time_sgt": "2026-12-28T18:16:21+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/bf34481e-ab02-467e-8ee7-7008e06f027d.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.905
+    "p_packed": 0.764
    }
   },
   "name": "AYE after Tuas West Road",
-  "total": 24
+  "total": 28
  },
  "4713": {
   "checkpoint": "tuas",
