@@ -64,8 +64,8 @@
    "sg_to_jb": 2,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-29T05:31:26+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/48ebface-4256-498a-a702-41672eb68c83.jpg",
+  "image_time_sgt": "2026-12-29T05:41:07+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/eca6756c-1de1-425f-93d0-50d4a5acf0ae.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -78,22 +78,22 @@
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 1,
-   "car": 5,
+   "bus": 0,
+   "car": 15,
    "motorcycle": 0,
-   "truck": 0
+   "truck": 1
   },
   "directions": {
-   "jb_to_sg": 6,
+   "jb_to_sg": 12,
    "sg_to_jb": 0,
-   "unassigned": 0
+   "unassigned": 4
   },
-  "image_time_sgt": "2026-12-29T05:36:06+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/edb39289-fc0c-4cd3-b2d8-23a3dd455bff.jpg",
+  "image_time_sgt": "2026-12-29T05:41:07+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/1edc72ca-8c0c-4a70-99fc-28d7e44d20a7.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "packed",
-    "p_packed": 0.745
+    "p_packed": 0.912
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,31 +101,31 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 6
+  "total": 16
  },
  "4712": {
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 0,
+   "car": 1,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 0,
+   "jb_to_sg": 1,
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-29T05:36:06+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/f8f5023d-0922-4ac0-aed2-723eff9c5d37.jpg",
+  "image_time_sgt": "2026-12-29T05:41:07+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/81d693a2-74c8-4727-87b0-5025efc17ee6.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.011
+    "p_packed": 0.024
    }
   },
   "name": "AYE after Tuas West Road",
-  "total": 0
+  "total": 1
  },
  "4713": {
   "checkpoint": "tuas",
