@@ -130,25 +130,25 @@
  "4713": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 0,
-   "car": 22,
-   "motorcycle": 1,
-   "truck": 2
+   "bus": 1,
+   "car": 21,
+   "motorcycle": 3,
+   "truck": 1
   },
   "directions": {
-   "jb_to_sg": 1,
+   "jb_to_sg": 2,
    "sg_to_jb": 24,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-29T13:31:24+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/0e6b5083-8292-42c5-9c33-9099cfb2965f.jpg",
+  "image_time_sgt": "2026-12-29T13:36:24+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/156d517f-e767-4e0a-8cf1-1e72fd2d8aa7.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.992
+    "p_packed": 0.999
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 25
+  "total": 26
  }
 }
