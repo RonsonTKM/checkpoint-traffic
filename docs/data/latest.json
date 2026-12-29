@@ -79,21 +79,21 @@
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 0,
-   "motorcycle": 2,
+   "car": 2,
+   "motorcycle": 0,
    "truck": 1
   },
   "directions": {
-   "jb_to_sg": 0,
-   "sg_to_jb": 1,
+   "jb_to_sg": 1,
+   "sg_to_jb": 0,
    "unassigned": 2
   },
-  "image_time_sgt": "2026-12-30T04:00:57+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/caffacad-4fe5-4104-8f45-b0ffd5b7fba8.jpg",
+  "image_time_sgt": "2026-12-30T04:06:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/68c456c5-664b-43e5-87e9-63d9ef83c73b.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "clear",
-    "p_packed": 0.001
+    "p_packed": 0.002
    },
    "sg_to_jb": {
     "level": "clear",
@@ -107,21 +107,21 @@
   "checkpoint": "tuas",
   "counts": {
    "bus": 0,
-   "car": 0,
+   "car": 1,
    "motorcycle": 0,
-   "truck": 1
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 0,
-   "sg_to_jb": 1,
+   "jb_to_sg": 1,
+   "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-30T04:00:57+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/42e9762f-bfb6-4de0-a14e-c1db19526d4f.jpg",
+  "image_time_sgt": "2026-12-30T04:06:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/c0cbabae-95c0-40cb-8258-f9001091f6a5.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.004
+    "p_packed": 0.001
    }
   },
   "name": "AYE after Tuas West Road",
@@ -132,16 +132,16 @@
   "counts": {
    "bus": 0,
    "car": 0,
-   "motorcycle": 0,
-   "truck": 0
+   "motorcycle": 1,
+   "truck": 1
   },
   "directions": {
-   "jb_to_sg": 0,
-   "sg_to_jb": 0,
+   "jb_to_sg": 1,
+   "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-30T04:00:57+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/5d1501d9-94b3-49c5-947b-c7c1f545ade6.jpg",
+  "image_time_sgt": "2026-12-30T04:06:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b41685ea-2204-4e8c-9bf3-7e27396c183b.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -149,6 +149,6 @@
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 0
+  "total": 2
  }
 }
