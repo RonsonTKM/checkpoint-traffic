@@ -78,22 +78,22 @@
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 1,
-   "car": 1,
-   "motorcycle": 0,
+   "bus": 0,
+   "car": 0,
+   "motorcycle": 3,
    "truck": 3
   },
   "directions": {
-   "jb_to_sg": 2,
+   "jb_to_sg": 6,
    "sg_to_jb": 0,
-   "unassigned": 3
+   "unassigned": 0
   },
-  "image_time_sgt": "2026-12-30T05:26:20+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/c3e3b63b-3509-4bfe-a4ae-b99808d9fed5.jpg",
+  "image_time_sgt": "2026-12-30T05:41:21+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/cc7d4ca0-5827-4884-b340-a0419981d25c.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "busy",
-    "p_packed": 0.041
+    "p_packed": 0.087
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,7 +101,7 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 5
+  "total": 6
  },
  "4712": {
   "checkpoint": "tuas",
@@ -116,8 +116,8 @@
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-30T05:26:20+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/c886e89c-e49d-4bdf-8299-4f60da55b7fa.jpg",
+  "image_time_sgt": "2026-12-30T05:41:21+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/9c501716-de4c-4e70-a33b-4c78fe960f7f.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -130,25 +130,25 @@
  "4713": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 0,
-   "car": 1,
-   "motorcycle": 8,
+   "bus": 1,
+   "car": 2,
+   "motorcycle": 4,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 9,
-   "sg_to_jb": 0,
+   "jb_to_sg": 5,
+   "sg_to_jb": 2,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-30T05:11:40+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/5f124347-6c81-42fc-9815-0ba656dce462.jpg",
+  "image_time_sgt": "2026-12-30T05:41:21+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/3e9afaba-2dfb-467f-9ca0-50b9262de214.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.004
+    "p_packed": 0.071
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 9
+  "total": 7
  }
 }
