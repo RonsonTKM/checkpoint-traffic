@@ -1723,3 +1723,26 @@ dashboard: 2026-12-29T19:14+08:00 woodlands_sg_to_jb=Very heavy/83% busier than 
 [2026-12-29T19:18:34+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
 [2026-12-29T19:18:34+08:00] no new images
 dashboard: 2026-12-29T19:18+08:00 woodlands_sg_to_jb=Heavy/48% busier than usual, woodlands_jb_to_sg=Moderate/33% busier than usual, tuas_sg_to_jb=Heavy/121% busier than usual, tuas_jb_to_sg=Very heavy/1784% busier than usual
+[2026-12-29T19:18:38+08:00] speedbands failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/v4/TrafficSpeedBands?%24skip=0')
+[2026-12-29T19:18:38+08:00] incidents failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/TrafficIncidents')
+[2026-12-29T19:18:39+08:00] warning: cameras not in feed: 2702, 2706, 4703, 4707, 4713
+[2026-12-29T19:18:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-29T19:18:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-29T19:18:39+08:00] 2701=44, 2704=31, 4712=16
+[2026-12-29T19:19:39+08:00] warning: cameras not in feed: 2702, 2706, 4703, 4707, 4713
+[2026-12-29T19:19:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-29T19:19:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-29T19:19:39+08:00] no new images
+[2026-12-29T19:20:39+08:00] warning: cameras not in feed: 2702, 2706, 4703, 4707, 4713
+[2026-12-29T19:20:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-29T19:20:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-29T19:20:39+08:00] no new images
+[2026-12-29T19:21:39+08:00] warning: cameras not in feed: 2702, 2706, 4703, 4707, 4713
+[2026-12-29T19:21:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-29T19:21:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-29T19:21:39+08:00] no new images
+[2026-12-29T19:22:39+08:00] warning: cameras not in feed: 2702, 2704, 2706, 4707, 4712, 4713
+[2026-12-29T19:22:39+08:00] travel times failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/EstTravelTimes')
+[2026-12-29T19:22:39+08:00] buses failed: HTTPError('401 Client Error: Unauthorized for url: https://datamall2.mytransport.sg/ltaodataservice/BusStops?%24skip=0')
+[2026-12-29T19:22:39+08:00] 2701=30, 4703=47
+dashboard: 2026-12-29T19:22+08:00 woodlands_sg_to_jb=Heavy/38% busier than usual, woodlands_jb_to_sg=Light/18% quieter than usual, tuas_sg_to_jb=Very heavy/161% busier than usual, tuas_jb_to_sg=Very heavy/1738% busier than usual
