@@ -2,70 +2,70 @@
  "2701": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 0,
-   "car": 11,
+   "bus": 1,
+   "car": 20,
    "motorcycle": 0,
    "truck": 3
   },
   "directions": {
-   "jb_to_sg": 7,
-   "sg_to_jb": 7,
+   "jb_to_sg": 14,
+   "sg_to_jb": 10,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-31T05:26:15+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/6eab60a8-eca9-4776-9d08-0a2525f46fb1.jpg",
+  "image_time_sgt": "2026-12-31T05:36:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/6e554e43-ccf6-40d1-a934-a3e954effaf1.jpg",
   "jam": {
    "jb_to_sg": {
-    "level": "busy",
-    "p_packed": 0.017
+    "level": "packed",
+    "p_packed": 0.858
    },
    "sg_to_jb": {
-    "level": "clear",
-    "p_packed": 0.0
+    "level": "busy",
+    "p_packed": 0.1
    }
   },
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 14
+  "total": 24
  },
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 1,
-   "car": 27,
-   "motorcycle": 0,
-   "truck": 2
+   "bus": 0,
+   "car": 22,
+   "motorcycle": 3,
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 8,
-   "sg_to_jb": 22,
+   "jb_to_sg": 7,
+   "sg_to_jb": 18,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-31T05:26:15+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a5960f03-0eb9-4f21-a844-90c7ec6bae4b.jpg",
+  "image_time_sgt": "2026-12-31T05:36:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e4d240ea-75a7-45be-a026-9a5cb0b307c8.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.587
+    "p_packed": 0.599
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 30
+  "total": 25
  },
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 4,
+   "car": 2,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 4,
-   "unassigned": 0
+   "sg_to_jb": 1,
+   "unassigned": 1
   },
-  "image_time_sgt": "2026-12-31T05:26:15+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/59a33805-5336-440b-9bc4-743579578575.jpg",
+  "image_time_sgt": "2026-12-31T05:36:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b96cf6fd-b4e3-436c-9c18-44df87bc2ddb.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -73,27 +73,27 @@
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 4
+  "total": 2
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 0,
-   "car": 1,
+   "bus": 2,
+   "car": 4,
    "motorcycle": 1,
    "truck": 2
   },
   "directions": {
-   "jb_to_sg": 1,
+   "jb_to_sg": 4,
    "sg_to_jb": 0,
-   "unassigned": 3
+   "unassigned": 5
   },
-  "image_time_sgt": "2026-12-31T05:31:35+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/83f6f4b5-0dbf-4c78-87a0-f7f02f79f4a7.jpg",
+  "image_time_sgt": "2026-12-31T05:36:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/e2f9d226-0007-4d85-b9f6-a8bb4db44c77.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "clear",
-    "p_packed": 0.0
+    "p_packed": 0.007
    },
    "sg_to_jb": {
     "level": "clear",
@@ -101,7 +101,7 @@
    }
   },
   "name": "Second Link at Tuas",
-  "total": 4
+  "total": 9
  },
  "4712": {
   "checkpoint": "tuas",
@@ -132,23 +132,23 @@
   "counts": {
    "bus": 0,
    "car": 0,
-   "motorcycle": 7,
+   "motorcycle": 6,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 7,
+   "jb_to_sg": 6,
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-31T05:31:35+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/600ce3af-4b44-48d5-b77f-ef05431aef69.jpg",
+  "image_time_sgt": "2026-12-31T05:36:15+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/3e4831e7-5c9a-4cc1-a10a-869896a0fbcd.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.009
+    "p_packed": 0.012
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 7
+  "total": 6
  }
 }
