@@ -2,146 +2,146 @@
  "2701": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 8,
-   "car": 52,
+   "bus": 1,
+   "car": 43,
    "motorcycle": 0,
-   "truck": 3
+   "truck": 2
   },
   "directions": {
-   "jb_to_sg": 32,
-   "sg_to_jb": 31,
+   "jb_to_sg": 26,
+   "sg_to_jb": 20,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-31T16:21:19+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/9265427f-3ceb-4e24-88aa-d0226cd12666.jpg",
+  "image_time_sgt": "2026-12-31T16:26:19+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/621ebeed-012b-4f49-bb8d-ef0c3ab03561.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "packed",
-    "p_packed": 0.997
+    "p_packed": 0.97
    },
    "sg_to_jb": {
-    "level": "packed",
-    "p_packed": 0.832
+    "level": "busy",
+    "p_packed": 0.121
    }
   },
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 63
+  "total": 46
  },
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 2,
-   "car": 39,
+   "bus": 4,
+   "car": 37,
    "motorcycle": 0,
-   "truck": 10
+   "truck": 13
   },
   "directions": {
-   "jb_to_sg": 13,
-   "sg_to_jb": 38,
+   "jb_to_sg": 8,
+   "sg_to_jb": 46,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-31T16:21:19+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/4607b672-55a3-469a-b302-649e9251b8b9.jpg",
+  "image_time_sgt": "2026-12-31T16:26:19+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/4f588b96-1804-4afc-aac3-2c03fc4c118b.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.749
+    "p_packed": 0.882
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 51
+  "total": 54
  },
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 35,
-   "motorcycle": 10,
-   "truck": 6
+   "car": 30,
+   "motorcycle": 19,
+   "truck": 3
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 47,
-   "unassigned": 4
+   "sg_to_jb": 50,
+   "unassigned": 2
   },
-  "image_time_sgt": "2026-12-31T16:21:19+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/3821b173-1043-486e-af12-88da872fc98d.jpg",
+  "image_time_sgt": "2026-12-31T16:26:19+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/a241630f-a4be-4a7d-8f23-329161fe9fd6.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.986
+    "p_packed": 0.996
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 51
+  "total": 52
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 1,
-   "car": 15,
-   "motorcycle": 17,
-   "truck": 2
+   "bus": 2,
+   "car": 22,
+   "motorcycle": 12,
+   "truck": 3
   },
   "directions": {
    "jb_to_sg": 18,
-   "sg_to_jb": 0,
-   "unassigned": 17
+   "sg_to_jb": 2,
+   "unassigned": 19
   },
-  "image_time_sgt": "2026-12-31T16:21:19+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/3c9f6d0a-cce7-46b0-b604-a720a9caaf41.jpg",
+  "image_time_sgt": "2026-12-31T16:26:19+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/dbc44664-3292-4d4d-87ca-2c9673e07ba9.jpg",
   "jam": {
    "jb_to_sg": {
-    "level": "packed",
-    "p_packed": 0.721
+    "level": "busy",
+    "p_packed": 0.303
    },
    "sg_to_jb": {
     "level": "busy",
-    "p_packed": 0.003
+    "p_packed": 0.006
    }
   },
   "name": "Second Link at Tuas",
-  "total": 35
+  "total": 39
  },
  "4712": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 3,
-   "car": 24,
-   "motorcycle": 9,
-   "truck": 3
+   "bus": 0,
+   "car": 27,
+   "motorcycle": 3,
+   "truck": 2
   },
   "directions": {
-   "jb_to_sg": 3,
-   "sg_to_jb": 36,
+   "jb_to_sg": 1,
+   "sg_to_jb": 31,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-31T16:21:19+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b682e625-7e66-4fc6-a44f-f9061eb14412.jpg",
+  "image_time_sgt": "2026-12-31T16:26:19+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/9bdaf71f-d169-4847-aa45-c1678bd4e292.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
-    "p_packed": 0.943
+    "p_packed": 0.847
    }
   },
   "name": "AYE after Tuas West Road",
-  "total": 39
+  "total": 32
  },
  "4713": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 0,
-   "car": 28,
-   "motorcycle": 6,
-   "truck": 2
+   "bus": 1,
+   "car": 36,
+   "motorcycle": 4,
+   "truck": 0
   },
   "directions": {
    "jb_to_sg": 2,
-   "sg_to_jb": 34,
+   "sg_to_jb": 39,
    "unassigned": 0
   },
-  "image_time_sgt": "2026-12-31T16:21:19+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/93c7dad5-3ad0-4a1b-b069-35c13bc50d3b.jpg",
+  "image_time_sgt": "2026-12-31T16:26:19+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2026/12/b5e5dfee-0b81-43e4-82eb-c2a8ac03c869.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "packed",
@@ -149,6 +149,6 @@
    }
   },
   "name": "Tuas Checkpoint",
-  "total": 36
+  "total": 41
  }
 }
