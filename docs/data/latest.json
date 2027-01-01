@@ -3,21 +3,21 @@
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 15,
+   "car": 22,
    "motorcycle": 0,
-   "truck": 1
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 3,
-   "sg_to_jb": 13,
+   "jb_to_sg": 15,
+   "sg_to_jb": 7,
    "unassigned": 0
   },
-  "image_time_sgt": "2027-01-02T03:51:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/138fc1c3-764f-40ea-979d-653e4b300076.jpg",
+  "image_time_sgt": "2027-01-02T03:56:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/d58b2651-2fd8-4474-af9d-d448c9ed57cc.jpg",
   "jam": {
    "jb_to_sg": {
-    "level": "clear",
-    "p_packed": 0.0
+    "level": "busy",
+    "p_packed": 0.032
    },
    "sg_to_jb": {
     "level": "clear",
@@ -25,47 +25,47 @@
    }
   },
   "name": "Woodlands Causeway (towards Johor)",
-  "total": 16
+  "total": 22
  },
  "2702": {
   "checkpoint": "woodlands",
   "counts": {
    "bus": 0,
-   "car": 10,
+   "car": 8,
    "motorcycle": 0,
-   "truck": 2
+   "truck": 0
   },
   "directions": {
-   "jb_to_sg": 8,
-   "sg_to_jb": 4,
+   "jb_to_sg": 5,
+   "sg_to_jb": 3,
    "unassigned": 0
   },
-  "image_time_sgt": "2027-01-02T03:51:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/dc70650e-2349-43da-86fc-3bcf04129ad6.jpg",
+  "image_time_sgt": "2027-01-02T03:56:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/f2a88354-4190-45c0-b161-ca09047ef473.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.008
+    "p_packed": 0.0
    }
   },
   "name": "Woodlands Checkpoint (towards BKE)",
-  "total": 12
+  "total": 8
  },
  "2704": {
   "checkpoint": "woodlands",
   "counts": {
-   "bus": 0,
-   "car": 3,
+   "bus": 1,
+   "car": 0,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
    "jb_to_sg": 0,
-   "sg_to_jb": 3,
+   "sg_to_jb": 1,
    "unassigned": 0
   },
-  "image_time_sgt": "2027-01-02T03:51:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/d38cf09f-baac-4b74-b0f8-181ecc6e4067.jpg",
+  "image_time_sgt": "2027-01-02T03:56:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/a596d096-b4c2-4112-9f29-7bc5a6319357.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
@@ -73,23 +73,23 @@
    }
   },
   "name": "BKE Woodlands Flyover (towards checkpoint)",
-  "total": 3
+  "total": 1
  },
  "4703": {
   "checkpoint": "tuas",
   "counts": {
-   "bus": 0,
-   "car": 1,
+   "bus": 1,
+   "car": 0,
    "motorcycle": 0,
    "truck": 0
   },
   "directions": {
-   "jb_to_sg": 0,
+   "jb_to_sg": 1,
    "sg_to_jb": 0,
-   "unassigned": 1
+   "unassigned": 0
   },
-  "image_time_sgt": "2027-01-02T03:51:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/d67eb0bb-6595-4b11-9a79-c8c4f5effc87.jpg",
+  "image_time_sgt": "2027-01-02T03:56:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/cb3fcb8a-976a-4b41-9745-b1cdc0cbeea0.jpg",
   "jam": {
    "jb_to_sg": {
     "level": "clear",
@@ -116,12 +116,12 @@
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2027-01-02T03:51:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/0111506d-ff1c-4d3c-b1c9-c8ac440685fa.jpg",
+  "image_time_sgt": "2027-01-02T03:56:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/016a6683-8840-4691-8a64-6fa72535451c.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
-    "p_packed": 0.002
+    "p_packed": 0.004
    }
   },
   "name": "AYE after Tuas West Road",
@@ -140,8 +140,8 @@
    "sg_to_jb": 0,
    "unassigned": 0
   },
-  "image_time_sgt": "2027-01-02T03:51:17+08:00",
-  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/be8e1c38-d6f2-473e-a90a-311d9e7b6ec4.jpg",
+  "image_time_sgt": "2027-01-02T03:56:17+08:00",
+  "image_url": "https://images.data.gov.sg/api/traffic-images/2027/01/c0f9649a-19d0-4728-b2e9-a34922f9d278.jpg",
   "jam": {
    "sg_to_jb": {
     "level": "clear",
